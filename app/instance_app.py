@@ -31,11 +31,19 @@ from .ui import render_docs
 from .numbering import Conflict, NumberingError, PeerUnavailable
 
 MAX_ATTEMPTS = 6
+# Operator-facing batch size bounds for receipt synchronisation (see
+# /api/sync/receipts).  Kept small so one batch never holds the local write
+# lock for long and a flaky link only loses one small batch of work.
+SYNC_MIN_BATCH = 1
+SYNC_MAX_BATCH = 100
 
 
 class CreateRelease(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     client_ref: str | None = Field(default=None, max_length=128)
+    # ``old`` marks a request originally sent to the legacy site and re-routed
+    # here after a timeout; absent/``new`` means an ordinary local request.
+    origin: str | None = Field(default=None, pattern="^(old|new)$")
 
 
 class ConfigureRange(BaseModel):
@@ -161,9 +169,15 @@ def create_app(
     # ---- error handling --------------------------------------------------
     @app.exception_handler(NumberingError)
     async def numbering_error(_request: Request, exc: NumberingError):
+        content = {"detail": {"code": getattr(exc, "code", "error"), "message": str(exc)}}
+        # ReceiptPending carries the current synchronisation progress so the
+        # caller can decide when to retry without a second round-trip.
+        extra = getattr(exc, "detail", None)
+        if extra:
+            content["detail"]["sync"] = extra
         return JSONResponse(
             status_code=getattr(exc, "http_status", 409),
-            content={"detail": {"code": getattr(exc, "code", "error"), "message": str(exc)}},
+            content=content,
         )
 
     @app.exception_handler(OperationalError)
@@ -206,6 +220,17 @@ def create_app(
     @app.post("/api/releases", status_code=201, summary="Publish a sample release (allocate a serial)")
     def create_release(request: Request, body: CreateRelease):
         ref = _client_ref(request, body.client_ref)
+        if body.origin == "old" and not ref:
+            # A re-routed legacy request without an idempotency key cannot be
+            # correlated with any legacy receipt, so it cannot be protected.
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": "client_ref_required",
+                    "message": "origin='old' requests must carry the original client_ref "
+                               "(or an Idempotency-Key header) so the legacy receipt can be matched",
+                },
+            )
         if ref is None:
             # No explicit idempotency key: generate one per request so that a
             # *server-side* retry after a transient serialization failure can
@@ -220,6 +245,7 @@ def create_app(
                 title=body.title,
                 client_ref=ref,
                 control=control,
+                origin=body.origin,
             )
         )
         return {"site": site, **result}
@@ -438,6 +464,91 @@ def create_app(
             "tail": seal_result.tail,
             "config": cfg.as_dict() if cfg else None,
         }
+
+    # ---- legacy receipt synchronisation ----------------------------------
+    @app.get(
+        "/internal/receipts",
+        summary="[internal] Old site: one page of committed release receipts",
+    )
+    def internal_receipts(
+        after_serial: int = Query(..., ge=0, description="return only serials greater than this"),
+        limit: int = Query(50, ge=SYNC_MIN_BATCH, le=SYNC_MAX_BATCH),
+        delay: float = Query(0.0, ge=0.0, le=30.0, include_in_schema=False),
+    ):
+        """Read-only page of legacy receipts in serial order.
+
+        Safe to call while the legacy site is still issuing: it only reads
+        committed rows.  ``delay`` is an undocumented test hook enabled by
+        GSNS_TEST_HOOKS so the test-suite can prove other requests are not
+        blocked while a synchronisation round-trip is in flight.
+        """
+        if not control:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "wrong_role", "message": "legacy receipts live on the old site"},
+            )
+        if delay and os.environ.get("GSNS_TEST_HOOKS") != "1":
+            delay = 0.0
+        with db.read_tx(eng) as conn:
+            return numbering.legacy_receipt_page(
+                conn, numbering.require_config(conn),
+                after_serial=after_serial, limit=limit, delay=delay,
+            )
+
+    @app.get("/api/sync/status", summary="[new] Legacy-receipt synchronisation progress")
+    def sync_status_endpoint():
+        if control:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "wrong_role",
+                        "message": "receipt synchronisation is driven from the new site"},
+            )
+        with db.read_tx(eng) as conn:
+            return {"site": site, **numbering.sync_status(conn, site=site, control=control)}
+
+    @app.post(
+        "/api/sync/receipts",
+        summary="[new] Pull one batch (1-100) of legacy receipts from the old site",
+    )
+    def sync_receipts(limit: int = Query(default=50, ge=SYNC_MIN_BATCH, le=SYNC_MAX_BATCH)):
+        """Operator-driven, resumable receipt synchronisation (callable from /swagger).
+
+        The legacy HTTP read happens *outside* any local transaction/lock, so a
+        slow or unreachable legacy site never blocks ordinary publishes or
+        replays of already-synchronised keys.  The committed cursor is the
+        highest legacy serial stored locally, so after a disconnect or a
+        restart the next call resumes from exactly that point.
+        """
+        if control:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "wrong_role",
+                        "message": "receipt synchronisation is driven from the new site"},
+            )
+        with db.read_tx(eng) as conn:
+            cfg = numbering.require_config(conn)
+            cursor_state = db.get_state(conn, numbering.K_SYNC_CURSOR)
+            cursor = int(cursor_state) if cursor_state is not None else cfg.lo - 1
+
+        try:
+            page = peer_call("GET", f"/internal/receipts?after_serial={cursor}&limit={limit}")
+        except PeerUnavailable as exc:
+            # Nothing was fetched, nothing is committed: the persisted cursor
+            # is untouched and the next call resumes from the same position.
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "sync_peer_unavailable",
+                    "message": f"cannot pull legacy receipts right now: {exc}",
+                    "last_synced_serial": cursor,
+                },
+            )
+        result = run_mutation(
+            lambda conn: numbering.store_receipt_page(
+                conn, numbering.require_config(conn), page, site=site, control=control
+            )
+        )
+        return {"site": site, "batch": result, "page_size": len(page.get("receipts", []))}
 
     return app
 

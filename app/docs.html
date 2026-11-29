@@ -79,8 +79,10 @@
     <input id="title" placeholder="例如：第 42 批发布说明">
     <label>幂等键（可选，重试不会重复发号）</label>
     <input id="ref" placeholder="client-ref-...">
+    <label><input id="origin-old" type="checkbox" style="width:auto"> 该请求原发自旧站（改投，origin=old，需带原 client_ref）</label>
     <button id="publish" type="submit">新增并领取流水号</button>
     <pre id="pubout" class="muted">发号结果会显示在这里。</pre>
+    <div class="hint">未勾选时按新站原规则处理；勾选后旧键先匹配已同步的旧站回执，未同步会提示“待同步”。</div>
   </section>
 
   <section>
@@ -88,6 +90,16 @@
     <div id="status" class="kv muted">加载中…</div>
     <button class="ghost" id="refresh">刷新</button>
     <pre id="statusraw" class="muted" style="display:none"></pre>
+  </section>
+
+  <section>
+    <h2>旧站回执同步（新站）</h2>
+    <p class="hint" style="margin-top:0">从旧站分批拉取已入库回执；每批 1～100 条，断联/重启后从已落库位置续搬，旧站仍在发号时也能搬。</p>
+    <label>每批条数（1～100）</label>
+    <input id="batch" type="number" value="50" min="1" max="100">
+    <button id="sync">同步一批</button>
+    <button class="ghost" id="sync-all">连续同步到搬齐</button>
+    <pre id="syncout" class="muted">同步结果会显示在这里。</pre>
   </section>
 
   <section>
@@ -101,8 +113,8 @@
 
   <section class="wide">
     <h2>本端已入库流水号</h2>
-    <table><thead><tr><th>流水号</th><th>站点</th><th>标题</th><th>时间</th></tr></thead>
-      <tbody id="releases"><tr><td colspan="4" class="muted">暂无</td></tr></tbody></table>
+    <table><thead><tr><th>流水号</th><th>站点</th><th>来源</th><th>标题</th><th>时间</th></tr></thead>
+      <tbody id="releases"><tr><td colspan="5" class="muted">暂无</td></tr></tbody></table>
   </section>
 
   <section class="wide">
@@ -136,18 +148,21 @@ async function loadStatus() {
   try {
     const s = await api('GET','/api/status');
     $('status').className = 'kv';
+    const sync = s.receipt_sync || {};
     $('status').innerHTML = [
       ['角色', s.role], ['总数', s.count], ['最大已发号', fmt(s.max_serial)],
       ['下一个可用号', fmt(s.next_serial)], ['预留前段结束', fmt(s.config?.reserve_end)],
       ['段外起始', fmt(s.config?.foreign_lo)], ['已封段', s.sealed ? '是' : '否'],
       ['封段上限', fmt(s.ceiling)], ['尾号区间', s.tail ? `${s.tail.lo}..${s.tail.hi}` : '—'],
       ['交接完成', s.handover.complete ? '是' : (s.handover.pending ? '待重试' : '未开始')],
+      ['旧回执已搬', sync.enabled ? `${fmt(sync.synced_count)} 条（游标 ${fmt(sync.last_synced_serial)}）` : '—'],
+      ['旧回执搬齐', sync.enabled ? (sync.complete ? '是' : '否') : '—'],
     ].map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     show($('statusraw'), s, 'muted'); $('statusraw').style.display='none';
     const r = await api('GET','/api/releases?limit=100');
     $('releases').innerHTML = r.releases.length ? r.releases.map(x =>
-      `<tr><td class="num">${x.serial}</td><td>${x.site}</td><td>${x.title}</td><td>${x.created_at}</td></tr>`
-    ).join('') : '<tr><td colspan="4" class="muted">暂无</td></tr>';
+      `<tr><td class="num">${x.serial}</td><td>${x.site}</td><td>${x.origin ?? ''}</td><td>${x.title}</td><td>${x.created_at}</td></tr>`
+    ).join('') : '<tr><td colspan="5" class="muted">暂无</td></tr>';
     const ev = await api('GET','/api/events?limit=60');
     $('events').innerHTML = ev.events.length ? ev.events.map(x =>
       `<tr><td>${x.at}</td><td>${x.site}</td><td>${x.kind}</td><td>${x.detail ?? ''}</td></tr>`
@@ -168,10 +183,31 @@ $('cfg').onsubmit = async (ev) => { ev.preventDefault();
 
 $('publish').onclick = async () => {
   try { const ref = $('ref').value.trim() || null;
-        const out = await api('POST','/api/releases', {title: $('title').value, client_ref: ref});
-        show($('pubout'), `流水号 ${out.serial}` + (out.idempotent_replay ? '（幂等重放，沿用原号）' : ''), 'good');
+        const body = {title: $('title').value, client_ref: ref};
+        if ($('origin-old').checked) body.origin = 'old';
+        const out = await api('POST','/api/releases', body);
+        show($('pubout'), `流水号 ${out.serial}（来源 ${out.origin}）`
+             + (out.idempotent_replay ? '（幂等重放，沿用原号）' : ''), 'good');
         await loadStatus(); }
   catch (e) { show($('pubout'), e.message, 'err'); } };
+
+async function syncBatch() {
+  const limit = Math.min(100, Math.max(1, +$('batch').value || 50));
+  const out = await api('POST', `/api/sync/receipts?limit=${limit}`);
+  show($('syncout'), out, 'good');
+  return out;
+}
+$('sync').onclick = async () => {
+  try { await syncBatch(); await loadStatus(); }
+  catch (e) { show($('syncout'), e.message, 'err'); } };
+$('sync-all').onclick = async () => {
+  try {
+    let rounds = 0, total = 0, last;
+    do { last = await syncBatch(); rounds++; total += last.batch.inserted; }
+    while (last.batch.has_more && rounds < 1000);
+    show($('syncout'), `连续同步完成：${rounds} 批，新增 ${total} 条；搬齐=${last.batch.complete}`, 'good');
+    await loadStatus();
+  } catch (e) { show($('syncout'), e.message, 'err'); } };
 
 $('refresh').onclick = async () => { await health(); await loadStatus(); };
 $('seal').onclick = async () => {

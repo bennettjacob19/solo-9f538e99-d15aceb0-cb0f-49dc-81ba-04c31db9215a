@@ -236,6 +236,7 @@ def start_app(site):
         SITE_NAME=site,
         DATABASE_URL=db_url(site),
         PEER_BASE_URL=f"http://127.0.0.1:{SITES['new' if site == 'old' else 'old']['app_port']}",
+        GSNS_TEST_HOOKS="1",
     )
     log = open(LOGS / f"app-{site}.log", "ab")
     proc = subprocess.Popen(

@@ -299,19 +299,114 @@ def verify_unique(old, new, report, lo, hi):
     ns = [r["serial"] for r in n["releases"]]
     report.check(len(os_) == len(set(os_)), f"old db has no duplicates ({len(os_)} rows)")
     report.check(len(ns) == len(set(ns)), f"new db has no duplicates ({len(ns)} rows)")
-    overlap = set(os_) & set(ns)
-    report.check(not overlap, "no serial exists in both databases", str(sorted(overlap)[:10]))
+    # The synchronised receipts deliberately live in both databases as the same
+    # record's two copies; compare only serials the new site itself allocated.
+    n_allocated = [r["serial"] for r in n["releases"]
+                   if r.get("origin") != "old" or r["serial"] not in set(os_)]
+    overlap = set(os_) & set(n_allocated)
+    report.check(not overlap, "no allocated serial exists in both databases", str(sorted(overlap)[:10]))
     _, oldst = old.get("/api/status")
     _, newst = new.get("/api/status")
-    count = oldst["count"] + newst["count"]
-    report.check(count == len(set(os_) | set(ns)),
-                 f"total committed {count} equals distinct serials")
+    # Distinct serial universe = legacy serials + everything the new site
+    # allocated; receipt copies (origin='old' with a matching legacy serial)
+    # are the only rows allowed to appear in both databases.
+    distinct = set(os_) | set(ns)
+    expected = set(os_) | set(n_allocated)
+    report.check(distinct == expected and len(distinct) == len(os_) + len(n_allocated),
+                 f"{len(os_)} legacy + {len(n_allocated)} new-allocated serials = "
+                 f"{len(distinct)} distinct serials (receipt copies overlap by design)")
     report.check(all(os_ + ns), "both databases contain records to compare")
     if oldst.get("config"):
         report.check(all(s <= oldst["ceiling"] for s in os_),
                      f"every old serial <= sealed ceiling {oldst['ceiling']}")
     report.check(all(lo <= s <= hi for s in os_ + ns),
                  f"every serial inside the configured range {lo}..{hi}")
+
+
+def drill_receipt_sync(old, new, ctl, report, lo, hi, reserve):
+    """Re-routed legacy requests and resumable receipt synchronisation."""
+    print("\n== Drill 7: same-name keys, receipt batches, pending gate, disconnect resume")
+    shared = "same-name-key"
+    st, b = publish(old, "old-side-title", ref=shared)
+    report.check(st == 201 and ser(b) == lo, f"old site uses {shared} -> {lo}", json.dumps(b))
+    st, b = publish(new, "new-side-title", ref=shared)
+    report.check(st == 201 and ser(b) == lo + reserve,
+                 f"new site reuses the same key in its own namespace -> {lo + reserve}", json.dumps(b))
+    st, b = publish(new, "new-side-title", ref=shared)
+    report.check(st == 201 and b.get("idempotent_replay") is True and ser(b) == lo + reserve,
+                 "same-name key replays stay inside the new namespace")
+
+    # Legacy issues more rows (with refs) while the new site pulls in batches.
+    legacy = []
+    for i in range(7):
+        st, b = publish(old, f"receipt-{i}", ref=f"legacy-ref-{i}")
+        report.check(st == 201, f"legacy issued {ser(b)}")
+        legacy.append(b)
+    st, b = new.post("/api/sync/receipts?limit=3")
+    report.check(st == 200 and b["batch"]["inserted"] == 3 and b["batch"]["cursor"] == lo + 2,
+                 "first receipt batch copied (3 rows)", json.dumps(b))
+    st, b = new.post("/api/sync/receipts?limit=101")
+    report.check(st == 422, "batch size above 100 is rejected")
+    st, b = new.post("/api/sync/receipts?limit=0")
+    report.check(st == 422, "batch size below 1 is rejected")
+
+    # Unknown legacy key: pending while the legacy site is still open.
+    st2, marked = new.post("/api/releases",
+                           {"title": "rerouted", "client_ref": "timed-out-ref", "origin": "old"})
+    report.check(st2 == 409 and marked["detail"]["code"] == "receipt_pending",
+                 "unknown legacy-origin key is held back as receipt_pending", json.dumps(marked))
+
+    # Replay of an already-copied receipt returns original serial/title, and
+    # still works while the legacy site is disconnected.
+    ctl.stop_app("old")
+    st, b = new.post("/api/releases",
+                     {"title": "ignored", "client_ref": legacy[0]["client_ref"], "origin": "old"})
+    report.check(st == 201 and ser(b) == ser(legacy[0])
+                 and b["title"] == legacy[0]["title"]
+                 and b.get("idempotent_replay") is True,
+                 "synced receipt replays with original serial/title while old site is down",
+                 json.dumps(b))
+    # Sync while the peer is down: 503, cursor untouched.
+    st, b = new.post("/api/sync/receipts?limit=3")
+    report.check(st == 503 and b["detail"]["code"] == "sync_peer_unavailable"
+                 and b["detail"]["last_synced_serial"] == lo + 2,
+                 "sync against a dead peer returns 503 and keeps the cursor", json.dumps(b))
+    # Normal local publishing never blocks on synchronisation.
+    st, b = publish(new, "local-while-disconnected", ref="local-ref-9")
+    report.check(st == 201 and b.get("origin") == "new",
+                 "ordinary new-site publish completes while the peer is down", json.dumps(b))
+
+    ctl.start_app("old")
+    wait_url(old)
+    # Restart the new process: the cursor is in PostgreSQL and must survive.
+    ctl.restart_app("new")
+    wait_url(new)
+    _, stt = new.get("/api/sync/status")
+    report.check(stt["last_synced_serial"] == lo + 2 and stt["synced_count"] == 3,
+                 "sync cursor persisted across a new-site restart", json.dumps(stt))
+    st, b = new.post("/api/sync/receipts?limit=100")
+    report.check(st == 200 and b["batch"]["has_more"] is False,
+                 "remaining receipts drained after reconnect", json.dumps(b))
+
+    # Seal the legacy site; the next sync observes sealed+drained and opens
+    # the gate for the held-back key.
+    st, seal = old.post("/api/seal")
+    report.check(st == 200 and seal["sealed"] is True, "legacy site sealed")
+    st, b = new.post("/api/sync/receipts?limit=100")
+    report.check(st == 200 and b["batch"]["sealed"] is True and b["batch"]["complete"] is True,
+                 "synchronisation reports sealed and complete", json.dumps(b))
+    st, b = new.post("/api/releases",
+                     {"title": "rerouted", "client_ref": "timed-out-ref", "origin": "old"})
+    allocated = ser(b)
+    report.check(st == 201 and allocated is not None and b.get("origin") == "old",
+                 f"held-back key now allocates serial {allocated} at the new site", json.dumps(b))
+    st, b2 = new.post("/api/releases",
+                      {"title": "rerouted-changed", "client_ref": "timed-out-ref", "origin": "old"})
+    report.check(st == 201 and ser(b2) == allocated and b2.get("idempotent_replay") is True
+                 and b2["title"] == "rerouted",
+                 "retries of the held-back key keep returning the same row", json.dumps(b2))
+    _, stt = new.get("/api/sync/status")
+    report.check(stt["complete"] is True, "sync status latch stays complete", json.dumps(stt))
 
 
 def main():
@@ -360,6 +455,8 @@ def main():
         ("restart", lambda: drill_restart(old, new, ctl, report, args.lo, args.hi, args.reserve), True),
         ("hand-over on populated databases",
          lambda: populated_prelude(old, new, ctl, report, args.lo, args.hi, args.reserve), True),
+        ("receipt sync and re-routed keys",
+         lambda: drill_receipt_sync(old, new, ctl, report, args.lo, args.hi, args.reserve), True),
         ("uniqueness", lambda: verify_unique(old, new, report, args.lo, args.hi), False),
     ]
 

@@ -2,11 +2,11 @@
   [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
 
 == Drill 1: both ends publish with the link up
-  [PASS] old issued 1000  ({"site": "old", "serial": 1000, "title": "old-0", "client_ref": "auto:798fe4b87325464fa2f56fa72e1543cc", "idempotent_replay": false})
-  [PASS] old issued 1001  ({"site": "old", "serial": 1001, "title": "old-1", "client_ref": "auto:39746b7b0bbc4d65aba1511ebb27b62c", "idempotent_replay": false})
-  [PASS] old issued 1002  ({"site": "old", "serial": 1002, "title": "old-2", "client_ref": "auto:7d480f3c2bd6475c8f4b87eaa1c5a4b8", "idempotent_replay": false})
-  [PASS] new issued segment-external 1050  ({"site": "new", "serial": 1050, "title": "new-0", "client_ref": "auto:a1dc20a567a24846b7fa5e9f2732d23f", "idempotent_replay": false})
-  [PASS] new issued segment-external 1051  ({"site": "new", "serial": 1051, "title": "new-1", "client_ref": "auto:c8bbeadad4bb4533881f7c46a6f37600", "idempotent_replay": false})
+  [PASS] old issued 1000  ({"site": "old", "serial": 1000, "title": "old-0", "client_ref": "auto:1b8f563ae80a46baa065872f0bf93ce8", "origin": "old", "idempotent_replay": false})
+  [PASS] old issued 1001  ({"site": "old", "serial": 1001, "title": "old-1", "client_ref": "auto:b515f9bc2b164113bf3aa91e1b671743", "origin": "old", "idempotent_replay": false})
+  [PASS] old issued 1002  ({"site": "old", "serial": 1002, "title": "old-2", "client_ref": "auto:1bc67208ef164262be7b657ee357eedb", "origin": "old", "idempotent_replay": false})
+  [PASS] new issued segment-external 1050  ({"site": "new", "serial": 1050, "title": "new-0", "client_ref": "auto:24f42ada983e4030aca5c20a344c2df7", "origin": "new", "idempotent_replay": false})
+  [PASS] new issued segment-external 1051  ({"site": "new", "serial": 1051, "title": "new-1", "client_ref": "auto:76fe7a6098224c1d86cfb692556c71aa", "origin": "new", "idempotent_replay": false})
   [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
   [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
 
@@ -43,7 +43,7 @@
   [PASS] seal delivered as pending while peer down
   [PASS] old retained sealed+pending state across restart
   [PASS] hand-over retried after restart  ({"site": "old", "sealed": true, "ceiling": 999, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}, "delivered": true, "peer": {"site": "new", "accepted": true, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}, "already": false}})
-  [PASS] new resumed at tail number 1000 after restart  ({"site": "new", "serial": 1000, "title": "post-restart", "client_ref": "auto:7ab54dfad60140028a997ef4d4f7abfa", "idempotent_replay": false})
+  [PASS] new resumed at tail number 1000 after restart  ({"site": "new", "serial": 1000, "title": "post-restart", "client_ref": "auto:1b04a357cb0645c6a93ad4822d245632", "origin": "new", "idempotent_replay": false})
   [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
   [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
 
@@ -57,14 +57,42 @@
   [PASS] new issues the unused tail numbers [1003, 1004]
   [PASS] repeating the hand-over is a no-op
   [PASS] pull-style retry from the new site is a no-op
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 7: same-name keys, receipt batches, pending gate, disconnect resume
+  [PASS] old site uses same-name-key -> 1000  ({"site": "old", "serial": 1000, "title": "old-side-title", "client_ref": "same-name-key", "origin": "old", "idempotent_replay": false})
+  [PASS] new site reuses the same key in its own namespace -> 1050  ({"site": "new", "serial": 1050, "title": "new-side-title", "client_ref": "same-name-key", "origin": "new", "idempotent_replay": false})
+  [PASS] same-name key replays stay inside the new namespace
+  [PASS] legacy issued 1001
+  [PASS] legacy issued 1002
+  [PASS] legacy issued 1003
+  [PASS] legacy issued 1004
+  [PASS] legacy issued 1005
+  [PASS] legacy issued 1006
+  [PASS] legacy issued 1007
+  [PASS] first receipt batch copied (3 rows)  ({"site": "new", "batch": {"inserted": 3, "duplicates": 0, "cursor": 1002, "synced_count": 3, "legacy_count": 8, "sealed": false, "has_more": true, "complete": false}, "page_size": 3})
+  [PASS] batch size above 100 is rejected
+  [PASS] batch size below 1 is rejected
+  [PASS] unknown legacy-origin key is held back as receipt_pending  ({"detail": {"code": "receipt_pending", "message": "the legacy receipt for this client_ref has not been synchronised yet; a serial is only allocated once the legacy site is sealed and all its receipts have been copied \u2014 retry this request afterwards"}})
+  [PASS] synced receipt replays with original serial/title while old site is down  ({"site": "old", "serial": 1001, "title": "receipt-0", "client_ref": "legacy-ref-0", "origin": "old", "idempotent_replay": true})
+  [PASS] sync against a dead peer returns 503 and keeps the cursor  ({"detail": {"code": "sync_peer_unavailable", "message": "cannot pull legacy receipts right now: peer http://127.0.0.1:9101 unreachable: [Errno 111] Connection refused", "last_synced_serial": 1002}})
+  [PASS] ordinary new-site publish completes while the peer is down  ({"site": "new", "serial": 1051, "title": "local-while-disconnected", "client_ref": "local-ref-9", "origin": "new", "idempotent_replay": false})
+  [PASS] sync cursor persisted across a new-site restart  ({"site": "new", "enabled": true, "last_synced_serial": 1002, "synced_count": 3, "legacy_snapshot": {"sealed": false, "ceiling": 999, "count": 8, "has_more": true}, "complete": false, "sealed": false})
+  [PASS] remaining receipts drained after reconnect  ({"site": "new", "batch": {"inserted": 5, "duplicates": 0, "cursor": 1007, "synced_count": 8, "legacy_count": 8, "sealed": false, "has_more": false, "complete": false}, "page_size": 5})
+  [PASS] legacy site sealed
+  [PASS] synchronisation reports sealed and complete  ({"site": "new", "batch": {"inserted": 0, "duplicates": 0, "cursor": 1007, "synced_count": 8, "legacy_count": 8, "sealed": true, "has_more": false, "complete": true}, "page_size": 0})
+  [PASS] held-back key now allocates serial 1052 at the new site  ({"site": "new", "serial": 1052, "title": "rerouted", "client_ref": "timed-out-ref", "origin": "old", "idempotent_replay": false})
+  [PASS] retries of the held-back key keep returning the same row  ({"site": "new", "serial": 1052, "title": "rerouted", "client_ref": "timed-out-ref", "origin": "old", "idempotent_replay": true})
+  [PASS] sync status latch stays complete  ({"site": "new", "enabled": true, "last_synced_serial": 1007, "synced_count": 9, "legacy_snapshot": {"sealed": true, "ceiling": 1007, "count": 8, "has_more": false}, "complete": true, "sealed": true})
 
 == Uniqueness across both databases (on the populated space above)
-  [PASS] old db has no duplicates (3 rows)
-  [PASS] new db has no duplicates (6 rows)
-  [PASS] no serial exists in both databases  ([])
-  [PASS] total committed 9 equals distinct serials
+  [PASS] old db has no duplicates (8 rows)
+  [PASS] new db has no duplicates (11 rows)
+  [PASS] no allocated serial exists in both databases  ([])
+  [PASS] 8 legacy + 3 new-allocated serials = 11 distinct serials (receipt copies overlap by design)
   [PASS] both databases contain records to compare
-  [PASS] every old serial <= sealed ceiling 1002
+  [PASS] every old serial <= sealed ceiling 1007
   [PASS] every serial inside the configured range 1000..1099
 
-54/54 checks passed
+80/80 checks passed

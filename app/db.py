@@ -19,6 +19,7 @@ from sqlalchemy import (
     BigInteger,
     Column,
     DateTime,
+    Index,
     Integer,
     MetaData,
     String,
@@ -36,17 +37,22 @@ metadata = MetaData()
 # One row per published sample release record.  ``serial`` is the allocated
 # number; it is the primary key, so a site can never publish the same number
 # twice and any replayed insert is rejected.  ``client_ref`` is an optional
-# caller-supplied idempotency key (unique per database) so that retrying a
-# create after a network timeout returns the original serial instead of a new
-# one.
+# caller-supplied idempotency key.  ``origin`` separates the two idempotency
+# namespaces: ``new`` for records created locally on this (new) site, ``old``
+# for receipts copied over from the legacy site and for numbers allocated here
+# on behalf of a request explicitly marked as re-routed from the legacy site.
+# The same client_ref may therefore legitimately exist twice on the new site,
+# once per origin, while it stays unique *within* an origin.
 releases = Table(
     "releases",
     metadata,
     Column("serial", BigInteger, primary_key=True),
     Column("site", String(16), nullable=False),
     Column("title", Text, nullable=False),
-    Column("client_ref", String(128), nullable=True, unique=True),
+    Column("client_ref", String(128), nullable=True),
+    Column("origin", String(8), nullable=False, server_default="new"),
     Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
+    Index("uq_releases_origin_ref", "origin", "client_ref", unique=True),
 )
 
 # Single-row-per-key key/value state (range config, hand-over bookkeeping).
@@ -85,16 +91,69 @@ def make_engine(database_url: str | None = None):
 
 
 def init_schema(engine, retries: int = 90) -> None:
-    """Create tables, retrying while PostgreSQL is still coming up."""
+    """Create tables, retrying while PostgreSQL is still coming up.
+
+    A database created by an earlier version of this service already contains
+    ``releases`` with a single-column unique constraint on ``client_ref`` and
+    no ``origin`` column.  ``create_all`` never alters existing tables, so the
+    upgrade is applied explicitly and idempotently:
+
+    * add ``origin`` (defaulting to the local namespace ``new``), then
+      re-classify pre-upgrade rows on the legacy site as ``old``;
+    * drop the old single-column unique constraint and create the composite
+      ``(origin, client_ref)`` unique index, which keeps same-name keys valid
+      separately for the two origins while preserving idempotency within one.
+    """
     last = None
     for _ in range(retries):
         try:
             metadata.create_all(engine)
+            with engine.begin() as conn:
+                _migrate_releases(conn)
             return
         except (OperationalError, DBAPIError) as exc:  # pragma: no cover - startup race
             last = exc
             time.sleep(0.5)
     raise RuntimeError(f"could not initialise schema: {last}")
+
+
+def _migrate_releases(conn) -> None:
+    """Idempotent upgrade of a pre-origin ``releases`` table."""
+    columns = {
+        r[0]
+        for r in conn.execute(
+            text("SELECT column_name FROM information_schema.columns WHERE table_name = 'releases'")
+        )
+    }
+    if "origin" not in columns:
+        conn.execute(text("ALTER TABLE releases ADD COLUMN origin VARCHAR(8) NOT NULL DEFAULT 'new'"))
+        # Rows issued by the pre-upgrade legacy instance belong to the legacy
+        # idempotency namespace, so they answer origin=old replays correctly.
+        if os.environ.get("ROLE") == "old":
+            conn.execute(text("UPDATE releases SET origin = 'old' WHERE origin = 'new'"))
+
+    indexes = {r[0] for r in conn.execute(text("SELECT indexname FROM pg_indexes WHERE tablename = 'releases'"))}
+    if "uq_releases_origin_ref" not in indexes:
+        conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_releases_origin_ref "
+                "ON releases (origin, client_ref)"
+            )
+        )
+    # The SQLAlchemy-generated single-column unique constraint from older
+    # deployments (named releases_client_ref_key on PostgreSQL) must go: it
+    # would otherwise forbid the same client_ref under two origins.
+    constraints = {
+        r[0]
+        for r in conn.execute(
+            text(
+                "SELECT conname FROM pg_constraint WHERE conrelid = 'releases'::regclass "
+                "AND contype = 'u'"
+            )
+        )
+    }
+    if "releases_client_ref_key" in constraints:
+        conn.execute(text("ALTER TABLE releases DROP CONSTRAINT releases_client_ref_key"))
 
 
 @contextmanager
@@ -153,12 +212,26 @@ def log_event(conn, site: str, kind: str, detail: str | None = None) -> None:
 
 
 def list_releases(conn, site: str | None = None, limit: int = 200):
-    q = select(releases.c.serial, releases.c.site, releases.c.title, releases.c.created_at)
+    q = select(
+        releases.c.serial,
+        releases.c.site,
+        releases.c.title,
+        releases.c.client_ref,
+        releases.c.origin,
+        releases.c.created_at,
+    )
     if site:
         q = q.where(releases.c.site == site)
     q = q.order_by(releases.c.serial.desc()).limit(limit)
     return [
-        {"serial": r[0], "site": r[1], "title": r[2], "created_at": r[3].isoformat()}
+        {
+            "serial": r[0],
+            "site": r[1],
+            "title": r[2],
+            "client_ref": r[3],
+            "origin": r[4],
+            "created_at": r[5].isoformat(),
+        }
         for r in conn.execute(q)
     ]
 
@@ -173,17 +246,25 @@ def list_events(conn, limit: int = 200):
     ]
 
 
-def insert_release(conn, serial: int, site: str, title: str, client_ref: str | None = None) -> None:
+def insert_release(conn, serial: int, site: str, title: str, client_ref: str | None = None,
+                   origin: str = "new") -> None:
     conn.execute(
         releases.insert().values(
-            serial=serial, site=site, title=title, client_ref=client_ref
+            serial=serial, site=site, title=title, client_ref=client_ref, origin=origin
         )
     )
 
 
 def get_release(conn, serial: int):
     row = conn.execute(
-        select(releases.c.serial, releases.c.site, releases.c.title, releases.c.created_at)
+        select(
+            releases.c.serial,
+            releases.c.site,
+            releases.c.title,
+            releases.c.client_ref,
+            releases.c.origin,
+            releases.c.created_at,
+        )
         .where(releases.c.serial == serial)
     ).first()
     if row is None:
@@ -192,5 +273,7 @@ def get_release(conn, serial: int):
         "serial": row[0],
         "site": row[1],
         "title": row[2],
-        "created_at": row[3].isoformat(),
+        "client_ref": row[3],
+        "origin": row[4],
+        "created_at": row[5].isoformat(),
     }

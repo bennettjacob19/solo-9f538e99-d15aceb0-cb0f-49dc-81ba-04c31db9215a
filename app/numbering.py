@@ -37,10 +37,29 @@ Why this is safe
    can never insert the same number twice locally.
 3. The two sites issue from disjoint sets of numbers: the old site only from
    ``[lo, ceiling]``, the new site only from ``[ceiling + 1, hi]`` (tail plus
-   foreign).  Therefore a number can exist in at most one database.
+   foreign).  Therefore a number can exist in at most one database as an
+   *allocation*; legacy receipts are additionally copied into the new site as
+   read-only ``origin='old'`` rows, a deliberate duplicate of the record rather
+   than a second allocation.
 4. Sealing and tail acceptance are idempotent.  Repeating either after a
    restart/crash returns the same recorded result; a different tail is
    rejected rather than overwriting the first.
+
+Re-routed requests and receipt synchronisation
+-----------------------------------------------
+A publish that timed out against the legacy site may be re-sent to the new
+site with the original ``client_ref`` and ``origin='old'``.  The idempotency
+key is the composite ``(origin, client_ref)``, so the same reference used at
+both sites is valid in each namespace independently.  On the new site an
+``origin='old'`` request first looks for a copied legacy receipt: a hit replays
+that receipt's original serial and title with no peer contact (it works while
+the legacy site is disconnected).  A miss is held back with ``receipt_pending``
+until the legacy segment is sealed *and* every legacy receipt has been copied
+(see ``store_receipt_page`` / ``_receipts_complete``); only then is one serial
+allocated, and retries keep returning that same row.  Receipts are pulled in
+operator-driven batches of 1..100 rows; the HTTP read happens outside the local
+write lock, and the cursor is committed in the same transaction as each batch,
+so a disconnect or restart simply resumes from the last stored serial.
 
 All state lives in PostgreSQL, so an instance can be killed at any point and
 the operation can be retried after it comes back.
@@ -70,6 +89,16 @@ K_CONFIGURED_BY = "configured_by"
 K_PEER_SEALED = "peer_sealed"       # new site: legacy peer confirmed sealed
 K_NOTICE_DELIVERED = "seal_notice_delivered"  # old site: seal-only notice reached peer
 
+# Legacy-receipt synchronisation bookkeeping (new site only).  The cursor is
+# the highest legacy serial already copied here, so an interrupted batch can
+# resume from the last value that was actually committed.
+K_SYNC_CURSOR = "receipt_sync_cursor"
+K_SYNC_SNAPSHOT = "receipt_sync_snapshot"  # last summary reported by the legacy site
+K_SYNC_COMPLETE = "receipt_sync_complete"
+
+ORIGIN_NEW = "new"  # records created locally at this site
+ORIGIN_OLD = "old"  # legacy receipts / re-routed legacy requests
+
 
 class NumberingError(Exception):
     code = "numbering_error"
@@ -96,6 +125,23 @@ class NoNumbersAvailable(NumberingError):
 class PeerUnavailable(NumberingError):
     code = "peer_unavailable"
     http_status = 503
+
+
+class ReceiptPending(NumberingError):
+    """A legacy-origin key is not known here yet and the legacy receipts are
+    not fully synchronised, so issuing a new number now could duplicate one the
+    legacy site already committed.  The client must retry later."""
+    code = "receipt_pending"
+    http_status = 409
+
+    def __init__(self, message: str, *, detail: dict | None = None):
+        super().__init__(message)
+        self.detail = detail or {}
+
+
+class InvalidOrigin(NumberingError):
+    code = "invalid_origin"
+    http_status = 400
 
 
 @dataclass(frozen=True)
@@ -185,6 +231,9 @@ def configure(conn, lo: int, hi: int, reserve: int, *, site: str) -> dict:
     db.put_state(conn, K_TAIL_ACK, None)
     db.put_state(conn, K_PEER_SEALED, None)
     db.put_state(conn, K_NOTICE_DELIVERED, None)
+    db.put_state(conn, K_SYNC_CURSOR, None)
+    db.put_state(conn, K_SYNC_SNAPSHOT, None)
+    db.put_state(conn, K_SYNC_COMPLETE, None)
     db.put_state(conn, K_CONFIGURED_BY, site)
     cfg = Config(lo=lo, hi=hi, reserve=reserve)
     db.log_event(conn, site, "configure", json.dumps(cfg.as_dict()))
@@ -413,20 +462,295 @@ def record_ack(conn, payload: dict, *, site: str, control: bool) -> dict:
     return {"ack": payload, "already": False}
 
 
+# ---------------------------------------------------------------------------
+# Legacy receipt synchronisation
+# ---------------------------------------------------------------------------
+# The legacy site exposes its committed release rows in serial order; the new
+# site pulls them in small batches and stores the cursor in its own database,
+# so an interrupted transfer resumes exactly where it stopped even if the
+# process or the connection was restarted.  The two sites remain independently
+# writable: synchronisation is a plain read over HTTP plus one local
+# transaction, never a distributed lock.
+
+def legacy_receipt_page(conn, cfg: Config, *, after_serial: int, limit: int,
+                        delay: float = 0.0) -> dict:
+    """Legacy side: one page of committed receipts above ``after_serial``.
+
+    Read-only, so it is safe to call while the legacy site keeps issuing
+    numbers.  The page additionally carries the current seal/ceiling and the
+    total number of committed rows, which lets the new site tell a *sealed and
+    drained* legacy database apart from one that is still issuing.
+    """
+    if delay:  # test hook only; simulates a slow legacy response
+        import time as _time
+
+        _time.sleep(delay)
+    rows = conn.execute(
+        text(
+            "SELECT serial, site, title, client_ref, origin, created_at FROM releases "
+            "WHERE serial > :after ORDER BY serial ASC LIMIT :lim"
+        ),
+        {"after": after_serial, "lim": int(limit) + 1},
+    ).all()
+    has_more = len(rows) > int(limit)
+    rows = rows[: int(limit)]
+    sealed = db.get_state(conn, K_SEALED) == "1"
+    ceiling = _int(db.get_state(conn, K_CEILING))
+    total = conn.execute(text("SELECT count(*) FROM releases")).scalar_one()
+    receipts = [
+        {
+            "serial": int(r[0]),
+            "site": r[1],
+            "title": r[2],
+            "client_ref": r[3],
+            "origin": r[4],
+            "created_at": r[5].isoformat(),
+        }
+        for r in rows
+    ]
+    return {
+        "after_serial": int(after_serial),
+        "limit": int(limit),
+        "sealed": sealed,
+        "ceiling": ceiling,
+        "count": int(total),
+        "has_more": has_more,
+        "receipts": receipts,
+        "config": cfg.as_dict(),
+    }
+
+
+def store_receipt_page(conn, cfg: Config, page: dict, *, site: str, control: bool) -> dict:
+    """New side: copy one page of legacy receipts into the local database.
+
+    The whole page (inserts, cursor advance, snapshot/latch bookkeeping) is a
+    single transaction under the mutation lock, so a crash either stores the
+    full page or nothing and the next pull repeats it idempotently.  Legacy
+    receipts are inserted with ``origin='old'``; their serials come from the
+    legacy reserved prefix, which this site never touches locally before a
+    hand-over, and any unexpected collision is reported instead of overwritten.
+    """
+    if control:
+        raise Conflict("legacy receipts are synchronised at the new/receiving site only")
+    receipts = page.get("receipts")
+    if not isinstance(receipts, list):
+        raise RangeConfig("page must contain a 'receipts' list")
+    cursor = _int(db.get_state(conn, K_SYNC_CURSOR))
+    if cursor is None:
+        cursor = cfg.lo - 1
+
+    peer_cfg = page.get("config")
+    if peer_cfg is not None:
+        expected = {"lo": cfg.lo, "hi": cfg.hi, "reserve": cfg.reserve}
+        got = {k: peer_cfg.get(k) for k in ("lo", "hi", "reserve")}
+        if got != expected:
+            raise Conflict(
+                f"range mismatch: legacy site is configured {got}, this site is {expected}; "
+                "enter the same range at both ends before synchronising receipts"
+            )
+
+    inserted = 0
+    duplicates = 0
+    highest = cursor
+    for item in receipts:
+        serial = item.get("serial")
+        title = item.get("title")
+        if not isinstance(serial, int) or not isinstance(title, str) or not title:
+            raise RangeConfig("each receipt needs an int 'serial' and a non-empty 'title'")
+        if serial <= cursor:
+            # A retried page may re-ship rows at or below the committed cursor.
+            duplicates += 1
+            continue
+        client_ref = item.get("client_ref")
+        if client_ref is not None and not isinstance(client_ref, str):
+            raise RangeConfig("receipt 'client_ref' must be a string or null")
+        try:
+            conn.execute(
+                text(
+                    "INSERT INTO releases (serial, site, title, client_ref, origin, created_at) "
+                    "VALUES (:serial, :site, :title, :ref, :origin, COALESCE(:created, now()))"
+                ),
+                {
+                    "serial": serial,
+                    # Keep the original issuing site's name for the audit trail;
+                    # origin='old' is what marks the row as a legacy receipt.
+                    "site": item.get("site") or "old",
+                    "title": title,
+                    "ref": client_ref,
+                    "origin": ORIGIN_OLD,
+                    "created": item.get("created_at"),
+                },
+            )
+            inserted += 1
+        except IntegrityError as exc:
+            # Two distinct corruptions must not be silently overwritten: a
+            # serial from the legacy prefix already existing locally breaks the
+            # disjoint-range invariant, and a duplicated (origin, client_ref)
+            # means a late allocation here already owns a key the legacy site
+            # also committed.  Both are 409 conflicts with a precise message.
+            diag = getattr(exc.orig, "diag", None)
+            constraint = getattr(diag, "constraint_name", "") or ""
+            if "uq_releases_origin_ref" in constraint:
+                raise Conflict(
+                    f"legacy receipt {serial} reuses a client_ref already allocated here "
+                    f"({client_ref!r}); refusing to overwrite the local row"
+                ) from exc
+            raise Conflict(
+                f"legacy serial {serial} already exists locally; refusing to overwrite it"
+            ) from exc
+        highest = max(highest, serial)
+
+    db.put_state(conn, K_SYNC_CURSOR, str(highest))
+    snapshot = {
+        "sealed": bool(page.get("sealed")),
+        "ceiling": page.get("ceiling"),
+        "count": page.get("count"),
+        "has_more": page.get("has_more"),
+    }
+    db.put_state(conn, K_SYNC_SNAPSHOT, json.dumps(snapshot))
+    if page.get("sealed"):
+        # Knowing the legacy site sealed is itself useful bookkeeping even if
+        # more receipts remain in later pages.
+        db.put_state(conn, K_PEER_SEALED, "1")
+
+    # The latch can close on this page only when the peer reports sealed, no
+    # further page is needed, and the copied row count matches the peer's
+    # total.  Late allocations made here for origin='old' keys do not inflate
+    # the comparison because the latch only closes at the moment the totals
+    # already match.
+    synced = conn.execute(
+        text("SELECT count(*) FROM releases WHERE origin = :o"), {"o": ORIGIN_OLD}
+    ).scalar_one()
+    complete = bool(
+        page.get("sealed") and not page.get("has_more") and int(synced) == int(page.get("count", -1))
+    )
+    if complete:
+        db.put_state(conn, K_SYNC_COMPLETE, "1")
+    db.log_event(
+        conn,
+        site,
+        "receipts_synced",
+        json.dumps(
+            {
+                "inserted": inserted,
+                "duplicates": duplicates,
+                "cursor": highest,
+                "sealed": bool(page.get("sealed")),
+                "complete": complete,
+            }
+        ),
+    )
+    return {
+        "inserted": inserted,
+        "duplicates": duplicates,
+        "cursor": highest,
+        "synced_count": int(synced),
+        "legacy_count": page.get("count"),
+        "sealed": bool(page.get("sealed")),
+        "has_more": bool(page.get("has_more")),
+        "complete": complete,
+    }
+
+
+def sync_status(conn, *, site: str, control: bool) -> dict:
+    """Current state of the legacy-receipt synchronisation (new site only)."""
+    if control:
+        return {"enabled": False}
+    cfg = load_config(conn)
+    cursor = _int(db.get_state(conn, K_SYNC_CURSOR))
+    snapshot = _json(db.get_state(conn, K_SYNC_SNAPSHOT))
+    synced = conn.execute(
+        text("SELECT count(*) FROM releases WHERE origin = :o"), {"o": ORIGIN_OLD}
+    ).scalar_one()
+    return {
+        "enabled": True,
+        "last_synced_serial": cursor if cursor is not None else (None if cfg is None else cfg.lo - 1),
+        "synced_count": int(synced),
+        "legacy_snapshot": snapshot,
+        "complete": _receipts_complete(conn),
+        "sealed": bool(snapshot and snapshot.get("sealed"))
+        or db.get_state(conn, K_PEER_SEALED) == "1",
+    }
+
+
+def _find_release_by_ref(conn, client_ref: str, origin: str) -> dict | None:
+    row = conn.execute(
+        text(
+            "SELECT serial, title, site, origin FROM releases "
+            "WHERE client_ref = :ref AND origin = :origin"
+        ),
+        {"ref": client_ref, "origin": origin},
+    ).first()
+    if row is None:
+        return None
+    return {"serial": int(row[0]), "title": row[1], "site": row[2], "origin": row[3]}
+
+
+def _receipts_complete(conn) -> bool:
+    """True once the legacy site is sealed and every legacy receipt is here."""
+    if db.get_state(conn, K_SYNC_COMPLETE) == "1":
+        return True
+    snapshot = _json(db.get_state(conn, K_SYNC_SNAPSHOT))
+    if not snapshot or not snapshot.get("sealed"):
+        return False
+    copied = conn.execute(
+        text("SELECT count(*) FROM releases WHERE origin = :o"), {"o": ORIGIN_OLD}
+    ).scalar_one()
+    if int(copied) != int(snapshot.get("count", -1)):
+        return False
+    # Promote the latch: this survives even if the snapshot state is rewritten.
+    db.put_state(conn, K_SYNC_COMPLETE, "1")
+    return True
+
+
+def _sync_progress(conn) -> dict:
+    """Structured view of receipt synchronisation for error responses."""
+    snapshot = _json(db.get_state(conn, K_SYNC_SNAPSHOT))
+    cursor = _int(db.get_state(conn, K_SYNC_CURSOR))
+    return {
+        "sealed": bool(snapshot and snapshot.get("sealed")),
+        "synced_count": conn.execute(
+            text("SELECT count(*) FROM releases WHERE origin = :o"), {"o": ORIGIN_OLD}
+        ).scalar_one(),
+        "legacy_count": None if snapshot is None else snapshot.get("count"),
+        "last_synced_serial": cursor,
+        "complete": _receipts_complete(conn),
+    }
+
+
 def publish(conn, cfg: Config, *, site: str, title: str, client_ref: str | None,
-            control: bool) -> dict:
-    """Allocate and insert exactly one serial (caller holds lock + transaction)."""
+            control: bool, origin: str | None = None) -> dict:
+    """Allocate and insert exactly one serial (caller holds lock + transaction).
+
+    ``origin`` only changes behaviour on the new (receiving) site:
+
+    * absent or ``new`` — the site's normal rule, keyed in the ``new``
+      idempotency namespace;
+    * ``old`` — a request originally sent to the legacy site and re-routed
+      here after a timeout.  Its key lives in the ``old`` namespace alongside
+      the synchronised legacy receipts.  A replay of a copied receipt returns
+      that receipt's original serial and title without contacting the legacy
+      site.  If the key is still unknown, allocation is refused with
+      ``receipt_pending`` until the legacy segment is sealed *and* every legacy
+      receipt has been copied; only then is one serial allocated here for the
+      key, and later retries keep returning that same row.
+    """
+    # On the legacy site every record belongs to its own (old) namespace; an
+    # explicit origin is normalised away so both deployments share one code
+    # path.  On the new site the default namespace is the local one.
+    effective_origin = ORIGIN_OLD if control else (origin or ORIGIN_NEW)
+    if effective_origin not in (ORIGIN_OLD, ORIGIN_NEW):  # pragma: no cover - validated at API
+        raise InvalidOrigin(f"origin must be {ORIGIN_NEW!r} or {ORIGIN_OLD!r}")
+
     if client_ref:
-        existing = conn.execute(
-            text("SELECT serial, title FROM releases WHERE client_ref = :ref"),
-            {"ref": client_ref},
-        ).first()
+        existing = _find_release_by_ref(conn, client_ref, effective_origin)
         if existing is not None:
             return {
-                "serial": int(existing[0]),
-                "site": site,
-                "title": existing[1],
+                "serial": existing["serial"],
+                "site": existing["site"],
+                "title": existing["title"],
                 "client_ref": client_ref,
+                "origin": existing["origin"],
                 "idempotent_replay": True,
             }
 
@@ -439,21 +763,42 @@ def publish(conn, cfg: Config, *, site: str, title: str, client_ref: str | None,
             raise NoNumbersAvailable(
                 f"legacy reserved range {cfg.lo}..{cfg.reserve_end} is exhausted"
             )
+    elif effective_origin == ORIGIN_OLD:
+        # The key is not among the copied receipts.  Allocating before the
+        # legacy segment is sealed and all receipts are in could collide with
+        # a serial the legacy site already handed out for this very request,
+        # so make the client wait instead.
+        if not _receipts_complete(conn):
+            raise ReceiptPending(
+                "the legacy receipt for this client_ref has not been synchronised yet; "
+                "a serial is only allocated once the legacy site is sealed and all its "
+                "receipts have been copied — retry this request afterwards",
+                detail=_sync_progress(conn),
+            )
+        serial = _next_for_new(conn, cfg, _tail(conn))
+        if serial is None:
+            raise NoNumbersAvailable(f"number range {cfg.lo}..{cfg.hi} is exhausted")
     else:
         serial = _next_for_new(conn, cfg, _tail(conn))
         if serial is None:
             raise NoNumbersAvailable(f"number range {cfg.lo}..{cfg.hi} is exhausted")
 
     try:
-        db.insert_release(conn, serial, site, title, client_ref)
-    except IntegrityError as exc:  # pragma: no cover - PK backstop
+        db.insert_release(conn, serial, site, title, client_ref, origin=effective_origin)
+    except IntegrityError as exc:  # pragma: no cover - PK/unique backstop
         raise Conflict(f"serial {serial} is already committed") from exc
-    db.log_event(conn, site, "publish", json.dumps({"serial": serial, "title": title}))
+    db.log_event(
+        conn,
+        site,
+        "publish",
+        json.dumps({"serial": serial, "title": title, "origin": effective_origin}),
+    )
     return {
         "serial": serial,
         "site": site,
         "title": title,
         "client_ref": client_ref,
+        "origin": effective_origin,
         "idempotent_replay": False,
     }
 
@@ -521,6 +866,7 @@ def status(conn, *, site: str, control: bool) -> dict:
         "tail_ack": ack,
         "peer_sealed": peer_sealed,
         "handover": handover,
+        "receipt_sync": sync_status(conn, site=site, control=control),
         "count": count,
         "max_serial": None if max_serial is None else int(max_serial),
         "next_serial": next_serial,

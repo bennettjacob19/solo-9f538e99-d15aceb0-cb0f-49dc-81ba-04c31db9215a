@@ -143,6 +143,11 @@ class Server:
             peer_url=self.peer_url,
             site_name=self.role,
         )
+        # Enable the undocumented test hooks (e.g. the legacy receipts delay
+        # parameter) for in-process tests.
+        import os as _os
+
+        _os.environ["GSNS_TEST_HOOKS"] = "1"
         config = uvicorn.Config(app, host="127.0.0.1", port=self.port, log_level="warning")
         self._server = uvicorn.Server(config)
         self._thread = threading.Thread(target=self._server.run, daemon=True)
