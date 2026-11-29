@@ -1,0 +1,843 @@
+2026-11-29 18:58:14.677 UTC [6649] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:58:14.677 UTC [6649] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:58:14.679 UTC [6649] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:58:14.682 UTC [6652] LOG:  database system was shut down at 2026-11-29 18:58:14 UTC
+2026-11-29 18:58:14.686 UTC [6649] LOG:  database system is ready to accept connections
+2026-11-29 18:58:21.738 UTC [6649] LOG:  received fast shutdown request
+2026-11-29 18:58:21.740 UTC [6649] LOG:  aborting any active transactions
+2026-11-29 18:58:21.740 UTC [6690] FATAL:  terminating connection due to administrator command
+2026-11-29 18:58:21.741 UTC [6649] LOG:  background worker "logical replication launcher" (PID 6655) exited with exit code 1
+2026-11-29 18:58:21.742 UTC [6650] LOG:  shutting down
+2026-11-29 18:58:21.743 UTC [6650] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:58:21.797 UTC [6650] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.015 s, sync=0.035 s, total=0.055 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F428, redo lsn=0/187F428
+2026-11-29 18:58:21.814 UTC [6649] LOG:  database system is shut down
+2026-11-29 18:58:22.586 UTC [6739] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:58:22.586 UTC [6739] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:58:22.588 UTC [6739] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:58:22.592 UTC [6742] LOG:  database system was shut down at 2026-11-29 18:58:22 UTC
+2026-11-29 18:58:22.595 UTC [6739] LOG:  database system is ready to accept connections
+2026-11-29 18:58:23.473 UTC [6780] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:23.473 UTC [6780] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:23.494 UTC [6780] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:23.494 UTC [6780] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:23.504 UTC [6780] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:23.504 UTC [6780] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:23.511 UTC [6780] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:23.511 UTC [6780] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:24.059 UTC [6739] LOG:  received fast shutdown request
+2026-11-29 18:58:24.070 UTC [6739] LOG:  aborting any active transactions
+2026-11-29 18:58:24.070 UTC [6780] FATAL:  terminating connection due to administrator command
+2026-11-29 18:58:24.071 UTC [6739] LOG:  background worker "logical replication launcher" (PID 6745) exited with exit code 1
+2026-11-29 18:58:24.073 UTC [6740] LOG:  shutting down
+2026-11-29 18:58:24.074 UTC [6740] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:58:24.136 UTC [6740] LOG:  checkpoint complete: wrote 894 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.026 s, sync=0.033 s, total=0.064 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4028 kB, estimate=4028 kB; lsn=0/186F718, redo lsn=0/186F718
+2026-11-29 18:58:24.155 UTC [6739] LOG:  database system is shut down
+2026-11-29 18:58:24.914 UTC [6811] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:58:24.914 UTC [6811] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:58:24.915 UTC [6811] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:58:24.919 UTC [6814] LOG:  database system was shut down at 2026-11-29 18:58:24 UTC
+2026-11-29 18:58:24.923 UTC [6811] LOG:  database system is ready to accept connections
+2026-11-29 18:58:25.781 UTC [6852] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:25.781 UTC [6852] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:25.885 UTC [6852] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:25.885 UTC [6852] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:25.889 UTC [6852] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:25.889 UTC [6852] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:25.894 UTC [6852] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:25.894 UTC [6852] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:26.647 UTC [6811] LOG:  received fast shutdown request
+2026-11-29 18:58:26.657 UTC [6811] LOG:  aborting any active transactions
+2026-11-29 18:58:26.658 UTC [6852] FATAL:  terminating connection due to administrator command
+2026-11-29 18:58:26.659 UTC [6811] LOG:  background worker "logical replication launcher" (PID 6817) exited with exit code 1
+2026-11-29 18:58:26.659 UTC [6812] LOG:  shutting down
+2026-11-29 18:58:26.660 UTC [6812] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:58:26.732 UTC [6812] LOG:  checkpoint complete: wrote 894 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.036 s, sync=0.032 s, total=0.073 s; sync files=301, longest=0.001 s, average=0.001 s; distance=4028 kB, estimate=4028 kB; lsn=0/186F718, redo lsn=0/186F718
+2026-11-29 18:58:26.748 UTC [6811] LOG:  database system is shut down
+2026-11-29 18:58:27.622 UTC [6897] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:58:27.622 UTC [6897] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:58:27.624 UTC [6897] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:58:27.627 UTC [6900] LOG:  database system was shut down at 2026-11-29 18:58:27 UTC
+2026-11-29 18:58:27.631 UTC [6897] LOG:  database system is ready to accept connections
+2026-11-29 18:58:28.573 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.573 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.590 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.590 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.599 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.599 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.604 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.604 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.605 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.605 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.612 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.612 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.614 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.614 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.674 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.674 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.676 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.676 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.694 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.694 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.695 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.695 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.706 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.706 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.712 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.712 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.767 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.767 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.769 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.769 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.778 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.778 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.780 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.780 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.785 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.785 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.792 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.792 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.794 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.794 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.797 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.797 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.804 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.804 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.809 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.809 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.819 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.819 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.867 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.867 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.875 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.875 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.877 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.877 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.884 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.884 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.887 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.887 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.889 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.889 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.896 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.896 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.905 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.905 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.911 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.911 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.919 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.919 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.920 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.920 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.969 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.969 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.973 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.973 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.981 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.981 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.985 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.985 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.987 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.987 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.990 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.990 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.997 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.997 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:28.998 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:28.998 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.013 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.013 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.016 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.016 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.065 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.065 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.067 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.067 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.072 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.072 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.075 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.075 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.078 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.078 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.082 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.082 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.095 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.095 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.097 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.097 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.107 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.107 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.110 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.110 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.114 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.114 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.122 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.122 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.168 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.168 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.176 UTC [6974] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.176 UTC [6974] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.181 UTC [6952] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.181 UTC [6952] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.183 UTC [6964] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.183 UTC [6964] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.189 UTC [6970] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.189 UTC [6970] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:29.201 UTC [6938] ERROR:  relation "state" does not exist at character 26
+2026-11-29 18:58:29.201 UTC [6938] STATEMENT:  SELECT state.value 
+	FROM state 
+	WHERE state.key = $1::VARCHAR
+2026-11-29 18:58:55.163 UTC [6897] LOG:  received fast shutdown request
+2026-11-29 18:58:55.175 UTC [6897] LOG:  aborting any active transactions
+2026-11-29 18:58:55.176 UTC [6897] LOG:  background worker "logical replication launcher" (PID 6903) exited with exit code 1
+2026-11-29 18:58:55.177 UTC [6898] LOG:  shutting down
+2026-11-29 18:58:55.178 UTC [6898] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:58:55.247 UTC [6898] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.030 s, sync=0.035 s, total=0.071 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F460, redo lsn=0/187F460
+2026-11-29 18:58:55.256 UTC [6897] LOG:  database system is shut down
+2026-11-29 18:58:55.503 UTC [7020] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:58:55.503 UTC [7020] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:58:55.505 UTC [7020] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:58:55.508 UTC [7023] LOG:  database system was shut down at 2026-11-29 18:58:55 UTC
+2026-11-29 18:58:55.511 UTC [7020] LOG:  database system is ready to accept connections
+2026-11-29 18:59:04.019 UTC [7020] LOG:  received fast shutdown request
+2026-11-29 18:59:04.021 UTC [7020] LOG:  aborting any active transactions
+2026-11-29 18:59:04.023 UTC [7020] LOG:  background worker "logical replication launcher" (PID 7026) exited with exit code 1
+2026-11-29 18:59:04.023 UTC [7021] LOG:  shutting down
+2026-11-29 18:59:04.024 UTC [7021] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:04.033 UTC [7021] LOG:  checkpoint complete: wrote 9 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.003 s, total=0.011 s; sync files=5, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=7 kB; lsn=0/18813F0, redo lsn=0/18813F0
+2026-11-29 18:59:04.044 UTC [7020] LOG:  database system is shut down
+2026-11-29 18:59:05.888 UTC [7084] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:05.888 UTC [7084] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:05.889 UTC [7084] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:05.892 UTC [7087] LOG:  database system was shut down at 2026-11-29 18:59:05 UTC
+2026-11-29 18:59:05.897 UTC [7084] LOG:  database system is ready to accept connections
+2026-11-29 18:59:08.696 UTC [7084] LOG:  received fast shutdown request
+2026-11-29 18:59:08.706 UTC [7084] LOG:  aborting any active transactions
+2026-11-29 18:59:08.708 UTC [7084] LOG:  background worker "logical replication launcher" (PID 7090) exited with exit code 1
+2026-11-29 18:59:08.709 UTC [7085] LOG:  shutting down
+2026-11-29 18:59:08.710 UTC [7085] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:08.783 UTC [7085] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.035 s, sync=0.035 s, total=0.074 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F428, redo lsn=0/187F428
+2026-11-29 18:59:08.798 UTC [7084] LOG:  database system is shut down
+2026-11-29 18:59:09.645 UTC [7170] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:09.645 UTC [7170] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:09.647 UTC [7170] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:09.650 UTC [7173] LOG:  database system was shut down at 2026-11-29 18:59:09 UTC
+2026-11-29 18:59:09.656 UTC [7170] LOG:  database system is ready to accept connections
+2026-11-29 18:59:12.412 UTC [7170] LOG:  received fast shutdown request
+2026-11-29 18:59:12.423 UTC [7170] LOG:  aborting any active transactions
+2026-11-29 18:59:12.424 UTC [7170] LOG:  background worker "logical replication launcher" (PID 7176) exited with exit code 1
+2026-11-29 18:59:12.425 UTC [7171] LOG:  shutting down
+2026-11-29 18:59:12.426 UTC [7171] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:12.483 UTC [7171] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.015 s, sync=0.038 s, total=0.059 s; sync files=316, longest=0.004 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880488, redo lsn=0/1880488
+2026-11-29 18:59:12.502 UTC [7170] LOG:  database system is shut down
+2026-11-29 18:59:13.240 UTC [7252] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:13.240 UTC [7252] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:13.241 UTC [7252] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:13.244 UTC [7255] LOG:  database system was shut down at 2026-11-29 18:59:13 UTC
+2026-11-29 18:59:13.249 UTC [7252] LOG:  database system is ready to accept connections
+2026-11-29 18:59:17.565 UTC [7252] LOG:  received fast shutdown request
+2026-11-29 18:59:17.576 UTC [7252] LOG:  aborting any active transactions
+2026-11-29 18:59:17.577 UTC [7252] LOG:  background worker "logical replication launcher" (PID 7258) exited with exit code 1
+2026-11-29 18:59:17.578 UTC [7253] LOG:  shutting down
+2026-11-29 18:59:17.579 UTC [7253] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:17.653 UTC [7253] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.034 s, sync=0.035 s, total=0.076 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/18804B8, redo lsn=0/18804B8
+2026-11-29 18:59:17.669 UTC [7252] LOG:  database system is shut down
+2026-11-29 18:59:18.492 UTC [7360] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:18.492 UTC [7360] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:18.493 UTC [7360] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:18.496 UTC [7363] LOG:  database system was shut down at 2026-11-29 18:59:18 UTC
+2026-11-29 18:59:18.502 UTC [7360] LOG:  database system is ready to accept connections
+2026-11-29 18:59:21.614 UTC [7360] LOG:  received fast shutdown request
+2026-11-29 18:59:21.625 UTC [7360] LOG:  aborting any active transactions
+2026-11-29 18:59:21.626 UTC [7360] LOG:  background worker "logical replication launcher" (PID 7366) exited with exit code 1
+2026-11-29 18:59:21.627 UTC [7361] LOG:  shutting down
+2026-11-29 18:59:21.628 UTC [7361] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:21.682 UTC [7361] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.015 s, sync=0.036 s, total=0.056 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4106 kB, estimate=4106 kB; lsn=0/1882BB8, redo lsn=0/1882BB8
+2026-11-29 18:59:21.701 UTC [7360] LOG:  database system is shut down
+2026-11-29 18:59:22.494 UTC [7504] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:22.494 UTC [7504] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:22.505 UTC [7504] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:22.509 UTC [7507] LOG:  database system was shut down at 2026-11-29 18:59:22 UTC
+2026-11-29 18:59:22.512 UTC [7504] LOG:  database system is ready to accept connections
+2026-11-29 18:59:26.319 UTC [7504] LOG:  received fast shutdown request
+2026-11-29 18:59:26.320 UTC [7504] LOG:  aborting any active transactions
+2026-11-29 18:59:26.321 UTC [7504] LOG:  background worker "logical replication launcher" (PID 7510) exited with exit code 1
+2026-11-29 18:59:26.322 UTC [7505] LOG:  shutting down
+2026-11-29 18:59:26.323 UTC [7505] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:26.392 UTC [7505] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.028 s, sync=0.035 s, total=0.071 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 18:59:26.407 UTC [7504] LOG:  database system is shut down
+2026-11-29 18:59:27.257 UTC [7599] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:27.257 UTC [7599] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:27.258 UTC [7599] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:27.261 UTC [7602] LOG:  database system was shut down at 2026-11-29 18:59:27 UTC
+2026-11-29 18:59:27.266 UTC [7599] LOG:  database system is ready to accept connections
+2026-11-29 18:59:32.776 UTC [7599] LOG:  received fast shutdown request
+2026-11-29 18:59:32.787 UTC [7599] LOG:  aborting any active transactions
+2026-11-29 18:59:32.788 UTC [7599] LOG:  background worker "logical replication launcher" (PID 7605) exited with exit code 1
+2026-11-29 18:59:32.788 UTC [7600] LOG:  shutting down
+2026-11-29 18:59:32.789 UTC [7600] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 18:59:32.856 UTC [7600] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.027 s, sync=0.035 s, total=0.068 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 18:59:32.872 UTC [7599] LOG:  database system is shut down
+2026-11-29 18:59:33.636 UTC [7716] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 18:59:33.636 UTC [7716] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 18:59:33.638 UTC [7716] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 18:59:33.641 UTC [7719] LOG:  database system was shut down at 2026-11-29 18:59:33 UTC
+2026-11-29 18:59:33.645 UTC [7716] LOG:  database system is ready to accept connections
+2026-11-29 19:04:33.677 UTC [7717] LOG:  checkpoint starting: time
+2026-11-29 19:05:16.991 UTC [7716] LOG:  received fast shutdown request
+2026-11-29 19:05:17.002 UTC [7716] LOG:  aborting any active transactions
+2026-11-29 19:05:17.003 UTC [7716] LOG:  background worker "logical replication launcher" (PID 7722) exited with exit code 1
+2026-11-29 19:05:17.054 UTC [7717] LOG:  checkpoint complete: wrote 952 buffers (5.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=43.340 s, sync=0.031 s, total=43.377 s; sync files=325, longest=0.002 s, average=0.001 s; distance=4351 kB, estimate=4351 kB; lsn=0/18C0330, redo lsn=0/18C02F8
+2026-11-29 19:05:17.055 UTC [7717] LOG:  shutting down
+2026-11-29 19:05:17.056 UTC [7717] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:17.060 UTC [7717] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.006 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=3916 kB; lsn=0/18C03A8, redo lsn=0/18C03A8
+2026-11-29 19:05:17.072 UTC [7716] LOG:  database system is shut down
+2026-11-29 19:05:18.847 UTC [10632] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:18.847 UTC [10632] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:18.849 UTC [10632] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:18.853 UTC [10635] LOG:  database system was shut down at 2026-11-29 19:05:18 UTC
+2026-11-29 19:05:18.859 UTC [10632] LOG:  database system is ready to accept connections
+2026-11-29 19:05:21.559 UTC [10632] LOG:  received fast shutdown request
+2026-11-29 19:05:21.569 UTC [10632] LOG:  aborting any active transactions
+2026-11-29 19:05:21.570 UTC [10632] LOG:  background worker "logical replication launcher" (PID 10638) exited with exit code 1
+2026-11-29 19:05:21.571 UTC [10633] LOG:  shutting down
+2026-11-29 19:05:21.572 UTC [10633] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:21.638 UTC [10633] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.029 s, sync=0.034 s, total=0.068 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F428, redo lsn=0/187F428
+2026-11-29 19:05:21.655 UTC [10632] LOG:  database system is shut down
+2026-11-29 19:05:22.477 UTC [10717] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:22.477 UTC [10717] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:22.478 UTC [10717] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:22.481 UTC [10720] LOG:  database system was shut down at 2026-11-29 19:05:22 UTC
+2026-11-29 19:05:22.486 UTC [10717] LOG:  database system is ready to accept connections
+2026-11-29 19:05:25.316 UTC [10717] LOG:  received fast shutdown request
+2026-11-29 19:05:25.327 UTC [10717] LOG:  aborting any active transactions
+2026-11-29 19:05:25.328 UTC [10717] LOG:  background worker "logical replication launcher" (PID 10723) exited with exit code 1
+2026-11-29 19:05:25.329 UTC [10718] LOG:  shutting down
+2026-11-29 19:05:25.330 UTC [10718] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:25.398 UTC [10718] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.031 s, sync=0.035 s, total=0.070 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880488, redo lsn=0/1880488
+2026-11-29 19:05:25.409 UTC [10717] LOG:  database system is shut down
+2026-11-29 19:05:26.142 UTC [10799] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:26.142 UTC [10799] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:26.144 UTC [10799] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:26.147 UTC [10802] LOG:  database system was shut down at 2026-11-29 19:05:26 UTC
+2026-11-29 19:05:26.151 UTC [10799] LOG:  database system is ready to accept connections
+2026-11-29 19:05:30.521 UTC [10799] LOG:  received fast shutdown request
+2026-11-29 19:05:30.531 UTC [10799] LOG:  aborting any active transactions
+2026-11-29 19:05:30.533 UTC [10799] LOG:  background worker "logical replication launcher" (PID 10805) exited with exit code 1
+2026-11-29 19:05:30.533 UTC [10800] LOG:  shutting down
+2026-11-29 19:05:30.534 UTC [10800] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:30.608 UTC [10800] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.034 s, sync=0.034 s, total=0.075 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/18804B8, redo lsn=0/18804B8
+2026-11-29 19:05:30.629 UTC [10799] LOG:  database system is shut down
+2026-11-29 19:05:31.448 UTC [10907] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:31.448 UTC [10907] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:31.450 UTC [10907] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:31.453 UTC [10910] LOG:  database system was shut down at 2026-11-29 19:05:31 UTC
+2026-11-29 19:05:31.457 UTC [10907] LOG:  database system is ready to accept connections
+2026-11-29 19:05:34.677 UTC [10907] LOG:  received fast shutdown request
+2026-11-29 19:05:34.688 UTC [10907] LOG:  aborting any active transactions
+2026-11-29 19:05:34.689 UTC [10907] LOG:  background worker "logical replication launcher" (PID 10913) exited with exit code 1
+2026-11-29 19:05:34.690 UTC [10908] LOG:  shutting down
+2026-11-29 19:05:34.691 UTC [10908] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:34.746 UTC [10908] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.034 s, total=0.056 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4106 kB, estimate=4106 kB; lsn=0/1882BB8, redo lsn=0/1882BB8
+2026-11-29 19:05:34.756 UTC [10907] LOG:  database system is shut down
+2026-11-29 19:05:35.509 UTC [11054] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:35.509 UTC [11054] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:35.511 UTC [11054] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:35.514 UTC [11057] LOG:  database system was shut down at 2026-11-29 19:05:35 UTC
+2026-11-29 19:05:35.519 UTC [11054] LOG:  database system is ready to accept connections
+2026-11-29 19:05:39.337 UTC [11054] LOG:  received fast shutdown request
+2026-11-29 19:05:39.348 UTC [11054] LOG:  aborting any active transactions
+2026-11-29 19:05:39.349 UTC [11054] LOG:  background worker "logical replication launcher" (PID 11060) exited with exit code 1
+2026-11-29 19:05:39.350 UTC [11055] LOG:  shutting down
+2026-11-29 19:05:39.351 UTC [11055] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:39.424 UTC [11055] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.032 s, sync=0.035 s, total=0.075 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:05:39.443 UTC [11054] LOG:  database system is shut down
+2026-11-29 19:05:40.284 UTC [11150] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:40.284 UTC [11150] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:40.286 UTC [11150] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:40.290 UTC [11153] LOG:  database system was shut down at 2026-11-29 19:05:40 UTC
+2026-11-29 19:05:40.295 UTC [11150] LOG:  database system is ready to accept connections
+2026-11-29 19:05:45.829 UTC [11150] LOG:  received fast shutdown request
+2026-11-29 19:05:45.840 UTC [11150] LOG:  aborting any active transactions
+2026-11-29 19:05:45.841 UTC [11150] LOG:  background worker "logical replication launcher" (PID 11156) exited with exit code 1
+2026-11-29 19:05:45.841 UTC [11151] LOG:  shutting down
+2026-11-29 19:05:45.842 UTC [11151] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:05:45.896 UTC [11151] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.034 s, total=0.055 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:05:45.912 UTC [11150] LOG:  database system is shut down
+2026-11-29 19:05:46.682 UTC [11266] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:05:46.682 UTC [11266] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:05:46.684 UTC [11266] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:05:46.687 UTC [11269] LOG:  database system was shut down at 2026-11-29 19:05:46 UTC
+2026-11-29 19:05:46.691 UTC [11266] LOG:  database system is ready to accept connections
+2026-11-29 19:05:59.956 UTC [11266] LOG:  received fast shutdown request
+2026-11-29 19:05:59.967 UTC [11266] LOG:  aborting any active transactions
+2026-11-29 19:05:59.969 UTC [11266] LOG:  background worker "logical replication launcher" (PID 11272) exited with exit code 1
+2026-11-29 19:05:59.969 UTC [11267] LOG:  shutting down
+2026-11-29 19:05:59.970 UTC [11267] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:00.035 UTC [11267] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.026 s, sync=0.036 s, total=0.066 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/18802A0, redo lsn=0/18802A0
+2026-11-29 19:06:00.044 UTC [11266] LOG:  database system is shut down
+2026-11-29 19:06:00.790 UTC [11371] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:00.790 UTC [11371] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:00.792 UTC [11371] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:00.795 UTC [11374] LOG:  database system was shut down at 2026-11-29 19:06:00 UTC
+2026-11-29 19:06:00.800 UTC [11371] LOG:  database system is ready to accept connections
+2026-11-29 19:06:03.530 UTC [11371] LOG:  received fast shutdown request
+2026-11-29 19:06:03.542 UTC [11371] LOG:  aborting any active transactions
+2026-11-29 19:06:03.543 UTC [11371] LOG:  background worker "logical replication launcher" (PID 11377) exited with exit code 1
+2026-11-29 19:06:03.543 UTC [11372] LOG:  shutting down
+2026-11-29 19:06:03.544 UTC [11372] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:03.620 UTC [11372] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.034 s, sync=0.036 s, total=0.077 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880488, redo lsn=0/1880488
+2026-11-29 19:06:03.638 UTC [11371] LOG:  database system is shut down
+2026-11-29 19:06:04.572 UTC [11455] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:04.572 UTC [11455] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:04.573 UTC [11455] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:04.576 UTC [11458] LOG:  database system was shut down at 2026-11-29 19:06:04 UTC
+2026-11-29 19:06:04.581 UTC [11455] LOG:  database system is ready to accept connections
+2026-11-29 19:06:08.892 UTC [11455] LOG:  received fast shutdown request
+2026-11-29 19:06:08.902 UTC [11455] LOG:  aborting any active transactions
+2026-11-29 19:06:08.904 UTC [11455] LOG:  background worker "logical replication launcher" (PID 11461) exited with exit code 1
+2026-11-29 19:06:08.904 UTC [11456] LOG:  shutting down
+2026-11-29 19:06:08.905 UTC [11456] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:08.960 UTC [11456] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.033 s, total=0.056 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/18804B8, redo lsn=0/18804B8
+2026-11-29 19:06:08.974 UTC [11455] LOG:  database system is shut down
+2026-11-29 19:06:09.746 UTC [11564] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:09.746 UTC [11564] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:09.747 UTC [11564] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:09.751 UTC [11567] LOG:  database system was shut down at 2026-11-29 19:06:09 UTC
+2026-11-29 19:06:09.755 UTC [11564] LOG:  database system is ready to accept connections
+2026-11-29 19:06:13.156 UTC [11564] LOG:  received fast shutdown request
+2026-11-29 19:06:13.157 UTC [11564] LOG:  aborting any active transactions
+2026-11-29 19:06:13.159 UTC [11564] LOG:  background worker "logical replication launcher" (PID 11570) exited with exit code 1
+2026-11-29 19:06:13.159 UTC [11565] LOG:  shutting down
+2026-11-29 19:06:13.160 UTC [11565] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:13.231 UTC [11565] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.029 s, sync=0.036 s, total=0.072 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4105 kB, estimate=4105 kB; lsn=0/18829B8, redo lsn=0/18829B8
+2026-11-29 19:06:13.250 UTC [11564] LOG:  database system is shut down
+2026-11-29 19:06:13.994 UTC [11708] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:13.994 UTC [11708] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:13.995 UTC [11708] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:13.998 UTC [11711] LOG:  database system was shut down at 2026-11-29 19:06:13 UTC
+2026-11-29 19:06:14.003 UTC [11708] LOG:  database system is ready to accept connections
+2026-11-29 19:06:17.901 UTC [11708] LOG:  received fast shutdown request
+2026-11-29 19:06:17.912 UTC [11708] LOG:  aborting any active transactions
+2026-11-29 19:06:17.913 UTC [11708] LOG:  background worker "logical replication launcher" (PID 11714) exited with exit code 1
+2026-11-29 19:06:17.914 UTC [11709] LOG:  shutting down
+2026-11-29 19:06:17.914 UTC [11709] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:17.980 UTC [11709] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.027 s, sync=0.035 s, total=0.066 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:06:18.001 UTC [11708] LOG:  database system is shut down
+2026-11-29 19:06:18.777 UTC [11803] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:18.777 UTC [11803] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:18.779 UTC [11803] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:18.782 UTC [11806] LOG:  database system was shut down at 2026-11-29 19:06:18 UTC
+2026-11-29 19:06:18.787 UTC [11803] LOG:  database system is ready to accept connections
+2026-11-29 19:06:24.500 UTC [11803] LOG:  received fast shutdown request
+2026-11-29 19:06:24.511 UTC [11803] LOG:  aborting any active transactions
+2026-11-29 19:06:24.512 UTC [11803] LOG:  background worker "logical replication launcher" (PID 11809) exited with exit code 1
+2026-11-29 19:06:24.512 UTC [11804] LOG:  shutting down
+2026-11-29 19:06:24.513 UTC [11804] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:24.585 UTC [11804] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.033 s, sync=0.035 s, total=0.073 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:06:24.605 UTC [11803] LOG:  database system is shut down
+2026-11-29 19:06:25.450 UTC [11918] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:25.450 UTC [11918] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:25.452 UTC [11918] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:25.455 UTC [11921] LOG:  database system was shut down at 2026-11-29 19:06:25 UTC
+2026-11-29 19:06:25.459 UTC [11918] LOG:  database system is ready to accept connections
+2026-11-29 19:06:37.342 UTC [11918] LOG:  received fast shutdown request
+2026-11-29 19:06:37.353 UTC [11918] LOG:  aborting any active transactions
+2026-11-29 19:06:37.354 UTC [11918] LOG:  background worker "logical replication launcher" (PID 11924) exited with exit code 1
+2026-11-29 19:06:37.355 UTC [11919] LOG:  shutting down
+2026-11-29 19:06:37.356 UTC [11919] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:37.433 UTC [11919] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.031 s, sync=0.040 s, total=0.079 s; sync files=316, longest=0.005 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:06:37.444 UTC [11918] LOG:  database system is shut down
+2026-11-29 19:06:39.405 UTC [12022] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:39.405 UTC [12022] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:39.407 UTC [12022] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:39.412 UTC [12025] LOG:  database system was shut down at 2026-11-29 19:06:39 UTC
+2026-11-29 19:06:39.415 UTC [12022] LOG:  database system is ready to accept connections
+2026-11-29 19:06:42.103 UTC [12022] LOG:  received fast shutdown request
+2026-11-29 19:06:42.113 UTC [12022] LOG:  aborting any active transactions
+2026-11-29 19:06:42.114 UTC [12022] LOG:  background worker "logical replication launcher" (PID 12028) exited with exit code 1
+2026-11-29 19:06:42.115 UTC [12023] LOG:  shutting down
+2026-11-29 19:06:42.116 UTC [12023] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:42.188 UTC [12023] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.031 s, sync=0.035 s, total=0.073 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F428, redo lsn=0/187F428
+2026-11-29 19:06:42.202 UTC [12022] LOG:  database system is shut down
+2026-11-29 19:06:42.947 UTC [12106] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:42.947 UTC [12106] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:42.949 UTC [12106] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:42.951 UTC [12109] LOG:  database system was shut down at 2026-11-29 19:06:42 UTC
+2026-11-29 19:06:42.955 UTC [12106] LOG:  database system is ready to accept connections
+2026-11-29 19:06:45.763 UTC [12106] LOG:  received fast shutdown request
+2026-11-29 19:06:45.774 UTC [12106] LOG:  aborting any active transactions
+2026-11-29 19:06:45.775 UTC [12106] LOG:  background worker "logical replication launcher" (PID 12112) exited with exit code 1
+2026-11-29 19:06:45.775 UTC [12107] LOG:  shutting down
+2026-11-29 19:06:45.776 UTC [12107] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:45.850 UTC [12107] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.033 s, sync=0.035 s, total=0.076 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880488, redo lsn=0/1880488
+2026-11-29 19:06:45.870 UTC [12106] LOG:  database system is shut down
+2026-11-29 19:06:46.704 UTC [12188] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:46.704 UTC [12188] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:46.706 UTC [12188] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:46.710 UTC [12191] LOG:  database system was shut down at 2026-11-29 19:06:46 UTC
+2026-11-29 19:06:46.715 UTC [12188] LOG:  database system is ready to accept connections
+2026-11-29 19:06:51.018 UTC [12188] LOG:  received fast shutdown request
+2026-11-29 19:06:51.029 UTC [12188] LOG:  aborting any active transactions
+2026-11-29 19:06:51.031 UTC [12188] LOG:  background worker "logical replication launcher" (PID 12194) exited with exit code 1
+2026-11-29 19:06:51.031 UTC [12189] LOG:  shutting down
+2026-11-29 19:06:51.032 UTC [12189] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:51.104 UTC [12189] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.031 s, sync=0.038 s, total=0.074 s; sync files=316, longest=0.004 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/18804B8, redo lsn=0/18804B8
+2026-11-29 19:06:51.123 UTC [12188] LOG:  database system is shut down
+2026-11-29 19:06:52.068 UTC [12296] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:52.068 UTC [12296] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:52.070 UTC [12296] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:52.075 UTC [12299] LOG:  database system was shut down at 2026-11-29 19:06:52 UTC
+2026-11-29 19:06:52.080 UTC [12296] LOG:  database system is ready to accept connections
+2026-11-29 19:06:55.419 UTC [12296] LOG:  received fast shutdown request
+2026-11-29 19:06:55.430 UTC [12296] LOG:  aborting any active transactions
+2026-11-29 19:06:55.431 UTC [12296] LOG:  background worker "logical replication launcher" (PID 12302) exited with exit code 1
+2026-11-29 19:06:55.431 UTC [12297] LOG:  shutting down
+2026-11-29 19:06:55.432 UTC [12297] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:06:55.500 UTC [12297] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.028 s, sync=0.034 s, total=0.069 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4106 kB, estimate=4106 kB; lsn=0/1882BB8, redo lsn=0/1882BB8
+2026-11-29 19:06:55.509 UTC [12296] LOG:  database system is shut down
+2026-11-29 19:06:56.270 UTC [12440] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:06:56.270 UTC [12440] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:06:56.272 UTC [12440] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:06:56.275 UTC [12443] LOG:  database system was shut down at 2026-11-29 19:06:56 UTC
+2026-11-29 19:06:56.281 UTC [12440] LOG:  database system is ready to accept connections
+2026-11-29 19:07:00.085 UTC [12440] LOG:  received fast shutdown request
+2026-11-29 19:07:00.096 UTC [12440] LOG:  aborting any active transactions
+2026-11-29 19:07:00.098 UTC [12440] LOG:  background worker "logical replication launcher" (PID 12446) exited with exit code 1
+2026-11-29 19:07:00.098 UTC [12441] LOG:  shutting down
+2026-11-29 19:07:00.099 UTC [12441] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:00.155 UTC [12441] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.034 s, total=0.058 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:07:00.174 UTC [12440] LOG:  database system is shut down
+2026-11-29 19:07:00.962 UTC [12535] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:00.963 UTC [12535] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:00.964 UTC [12535] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:00.967 UTC [12538] LOG:  database system was shut down at 2026-11-29 19:07:00 UTC
+2026-11-29 19:07:00.971 UTC [12535] LOG:  database system is ready to accept connections
+2026-11-29 19:07:06.635 UTC [12535] LOG:  received fast shutdown request
+2026-11-29 19:07:06.646 UTC [12535] LOG:  aborting any active transactions
+2026-11-29 19:07:06.647 UTC [12535] LOG:  background worker "logical replication launcher" (PID 12541) exited with exit code 1
+2026-11-29 19:07:06.647 UTC [12536] LOG:  shutting down
+2026-11-29 19:07:06.648 UTC [12536] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:06.717 UTC [12536] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.027 s, sync=0.034 s, total=0.070 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:07:06.738 UTC [12535] LOG:  database system is shut down
+2026-11-29 19:07:07.690 UTC [12653] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:07.691 UTC [12653] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:07.692 UTC [12653] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:07.695 UTC [12656] LOG:  database system was shut down at 2026-11-29 19:07:07 UTC
+2026-11-29 19:07:07.699 UTC [12653] LOG:  database system is ready to accept connections
+2026-11-29 19:07:23.985 UTC [12653] LOG:  received fast shutdown request
+2026-11-29 19:07:23.996 UTC [12653] LOG:  aborting any active transactions
+2026-11-29 19:07:23.997 UTC [12653] LOG:  background worker "logical replication launcher" (PID 12659) exited with exit code 1
+2026-11-29 19:07:23.998 UTC [12654] LOG:  shutting down
+2026-11-29 19:07:23.999 UTC [12654] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:24.076 UTC [12654] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.034 s, sync=0.035 s, total=0.078 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4097 kB, estimate=4097 kB; lsn=0/18809B8, redo lsn=0/18809B8
+2026-11-29 19:07:24.095 UTC [12653] LOG:  database system is shut down
+2026-11-29 19:07:25.962 UTC [12755] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:25.962 UTC [12755] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:25.963 UTC [12755] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:25.967 UTC [12758] LOG:  database system was shut down at 2026-11-29 19:07:25 UTC
+2026-11-29 19:07:25.971 UTC [12755] LOG:  database system is ready to accept connections
+2026-11-29 19:07:28.665 UTC [12755] LOG:  received fast shutdown request
+2026-11-29 19:07:28.666 UTC [12755] LOG:  aborting any active transactions
+2026-11-29 19:07:28.667 UTC [12755] LOG:  background worker "logical replication launcher" (PID 12761) exited with exit code 1
+2026-11-29 19:07:28.667 UTC [12756] LOG:  shutting down
+2026-11-29 19:07:28.668 UTC [12756] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:28.721 UTC [12756] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.015 s, sync=0.035 s, total=0.054 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F428, redo lsn=0/187F428
+2026-11-29 19:07:28.741 UTC [12755] LOG:  database system is shut down
+2026-11-29 19:07:29.548 UTC [12839] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:29.548 UTC [12839] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:29.550 UTC [12839] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:29.553 UTC [12842] LOG:  database system was shut down at 2026-11-29 19:07:29 UTC
+2026-11-29 19:07:29.557 UTC [12839] LOG:  database system is ready to accept connections
+2026-11-29 19:07:32.417 UTC [12839] LOG:  received fast shutdown request
+2026-11-29 19:07:32.428 UTC [12839] LOG:  aborting any active transactions
+2026-11-29 19:07:32.429 UTC [12839] LOG:  background worker "logical replication launcher" (PID 12845) exited with exit code 1
+2026-11-29 19:07:32.429 UTC [12840] LOG:  shutting down
+2026-11-29 19:07:32.430 UTC [12840] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:32.508 UTC [12840] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.037 s, sync=0.035 s, total=0.079 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880488, redo lsn=0/1880488
+2026-11-29 19:07:32.528 UTC [12839] LOG:  database system is shut down
+2026-11-29 19:07:33.495 UTC [12924] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:33.495 UTC [12924] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:33.498 UTC [12924] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:33.502 UTC [12927] LOG:  database system was shut down at 2026-11-29 19:07:33 UTC
+2026-11-29 19:07:33.506 UTC [12924] LOG:  database system is ready to accept connections
+2026-11-29 19:07:37.862 UTC [12924] LOG:  received fast shutdown request
+2026-11-29 19:07:37.873 UTC [12924] LOG:  aborting any active transactions
+2026-11-29 19:07:37.874 UTC [12924] LOG:  background worker "logical replication launcher" (PID 12930) exited with exit code 1
+2026-11-29 19:07:37.874 UTC [12925] LOG:  shutting down
+2026-11-29 19:07:37.875 UTC [12925] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:37.930 UTC [12925] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.017 s, sync=0.035 s, total=0.056 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/18804B8, redo lsn=0/18804B8
+2026-11-29 19:07:37.949 UTC [12924] LOG:  database system is shut down
+2026-11-29 19:07:38.747 UTC [13032] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:38.747 UTC [13032] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:38.749 UTC [13032] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:38.753 UTC [13035] LOG:  database system was shut down at 2026-11-29 19:07:38 UTC
+2026-11-29 19:07:38.759 UTC [13032] LOG:  database system is ready to accept connections
+2026-11-29 19:07:41.963 UTC [13032] LOG:  received fast shutdown request
+2026-11-29 19:07:41.974 UTC [13032] LOG:  aborting any active transactions
+2026-11-29 19:07:41.975 UTC [13032] LOG:  background worker "logical replication launcher" (PID 13038) exited with exit code 1
+2026-11-29 19:07:41.975 UTC [13033] LOG:  shutting down
+2026-11-29 19:07:41.976 UTC [13033] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:42.048 UTC [13033] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.028 s, sync=0.036 s, total=0.073 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4106 kB, estimate=4106 kB; lsn=0/1882BB8, redo lsn=0/1882BB8
+2026-11-29 19:07:42.058 UTC [13032] LOG:  database system is shut down
+2026-11-29 19:07:42.824 UTC [13176] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:42.824 UTC [13176] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:42.826 UTC [13176] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:42.830 UTC [13179] LOG:  database system was shut down at 2026-11-29 19:07:42 UTC
+2026-11-29 19:07:42.836 UTC [13176] LOG:  database system is ready to accept connections
+2026-11-29 19:07:46.613 UTC [13176] LOG:  received fast shutdown request
+2026-11-29 19:07:46.624 UTC [13176] LOG:  aborting any active transactions
+2026-11-29 19:07:46.625 UTC [13176] LOG:  background worker "logical replication launcher" (PID 13182) exited with exit code 1
+2026-11-29 19:07:46.625 UTC [13177] LOG:  shutting down
+2026-11-29 19:07:46.626 UTC [13177] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:46.688 UTC [13177] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.023 s, sync=0.035 s, total=0.063 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:07:46.708 UTC [13176] LOG:  database system is shut down
+2026-11-29 19:07:47.486 UTC [13271] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:47.486 UTC [13271] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:47.488 UTC [13271] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:47.493 UTC [13274] LOG:  database system was shut down at 2026-11-29 19:07:47 UTC
+2026-11-29 19:07:47.497 UTC [13271] LOG:  database system is ready to accept connections
+2026-11-29 19:07:53.208 UTC [13271] LOG:  received fast shutdown request
+2026-11-29 19:07:53.219 UTC [13271] LOG:  aborting any active transactions
+2026-11-29 19:07:53.220 UTC [13271] LOG:  background worker "logical replication launcher" (PID 13277) exited with exit code 1
+2026-11-29 19:07:53.220 UTC [13272] LOG:  shutting down
+2026-11-29 19:07:53.221 UTC [13272] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:07:53.287 UTC [13272] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.027 s, sync=0.035 s, total=0.067 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880298, redo lsn=0/1880298
+2026-11-29 19:07:53.306 UTC [13271] LOG:  database system is shut down
+2026-11-29 19:07:54.040 UTC [13387] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:07:54.040 UTC [13387] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:07:54.042 UTC [13387] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:07:54.047 UTC [13390] LOG:  database system was shut down at 2026-11-29 19:07:53 UTC
+2026-11-29 19:07:54.054 UTC [13387] LOG:  database system is ready to accept connections
+2026-11-29 19:12:54.146 UTC [13388] LOG:  checkpoint starting: time
+2026-11-29 19:14:30.054 UTC [13388] LOG:  checkpoint complete: wrote 957 buffers (5.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=95.857 s, sync=0.033 s, total=95.909 s; sync files=325, longest=0.001 s, average=0.001 s; distance=4353 kB, estimate=4353 kB; lsn=0/18C0A18, redo lsn=0/18C09E0
+2026-11-29 19:18:41.091 UTC [13387] LOG:  received fast shutdown request
+2026-11-29 19:18:41.102 UTC [13387] LOG:  aborting any active transactions
+2026-11-29 19:18:41.104 UTC [13387] LOG:  background worker "logical replication launcher" (PID 13393) exited with exit code 1
+2026-11-29 19:18:41.104 UTC [13388] LOG:  shutting down
+2026-11-29 19:18:41.105 UTC [13388] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:18:41.114 UTC [13388] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.010 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=3918 kB; lsn=0/18C0AC8, redo lsn=0/18C0AC8
+2026-11-29 19:18:41.134 UTC [13387] LOG:  database system is shut down
+2026-11-29 19:18:42.965 UTC [21861] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:18:42.965 UTC [21861] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:18:42.967 UTC [21861] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:18:42.970 UTC [21864] LOG:  database system was shut down at 2026-11-29 19:18:42 UTC
+2026-11-29 19:18:42.973 UTC [21861] LOG:  database system is ready to accept connections
+2026-11-29 19:18:45.728 UTC [21861] LOG:  received fast shutdown request
+2026-11-29 19:18:45.729 UTC [21861] LOG:  aborting any active transactions
+2026-11-29 19:18:45.730 UTC [21861] LOG:  background worker "logical replication launcher" (PID 21867) exited with exit code 1
+2026-11-29 19:18:45.731 UTC [21862] LOG:  shutting down
+2026-11-29 19:18:45.732 UTC [21862] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:18:45.801 UTC [21862] LOG:  checkpoint complete: wrote 905 buffers (5.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.026 s, sync=0.035 s, total=0.071 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4092 kB, estimate=4092 kB; lsn=0/187F428, redo lsn=0/187F428
+2026-11-29 19:18:45.820 UTC [21861] LOG:  database system is shut down
+2026-11-29 19:18:46.596 UTC [21945] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:18:46.596 UTC [21945] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:18:46.598 UTC [21945] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:18:46.601 UTC [21948] LOG:  database system was shut down at 2026-11-29 19:18:46 UTC
+2026-11-29 19:18:46.605 UTC [21945] LOG:  database system is ready to accept connections
+2026-11-29 19:18:49.390 UTC [21945] LOG:  received fast shutdown request
+2026-11-29 19:18:49.401 UTC [21945] LOG:  aborting any active transactions
+2026-11-29 19:18:49.403 UTC [21945] LOG:  background worker "logical replication launcher" (PID 21951) exited with exit code 1
+2026-11-29 19:18:49.403 UTC [21946] LOG:  shutting down
+2026-11-29 19:18:49.404 UTC [21946] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:18:49.468 UTC [21946] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.027 s, sync=0.034 s, total=0.066 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880560, redo lsn=0/1880560
+2026-11-29 19:18:49.484 UTC [21945] LOG:  database system is shut down
+2026-11-29 19:18:50.236 UTC [22027] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:18:50.236 UTC [22027] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:18:50.238 UTC [22027] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:18:50.242 UTC [22030] LOG:  database system was shut down at 2026-11-29 19:18:50 UTC
+2026-11-29 19:18:50.246 UTC [22027] LOG:  database system is ready to accept connections
+2026-11-29 19:18:54.542 UTC [22027] LOG:  received fast shutdown request
+2026-11-29 19:18:54.553 UTC [22027] LOG:  aborting any active transactions
+2026-11-29 19:18:54.555 UTC [22027] LOG:  background worker "logical replication launcher" (PID 22033) exited with exit code 1
+2026-11-29 19:18:54.555 UTC [22028] LOG:  shutting down
+2026-11-29 19:18:54.556 UTC [22028] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:18:54.615 UTC [22028] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.021 s, sync=0.035 s, total=0.061 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4096 kB, estimate=4096 kB; lsn=0/1880590, redo lsn=0/1880590
+2026-11-29 19:18:54.635 UTC [22027] LOG:  database system is shut down
+2026-11-29 19:18:55.423 UTC [22135] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:18:55.423 UTC [22135] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:18:55.425 UTC [22135] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:18:55.427 UTC [22138] LOG:  database system was shut down at 2026-11-29 19:18:55 UTC
+2026-11-29 19:18:55.431 UTC [22135] LOG:  database system is ready to accept connections
+2026-11-29 19:18:58.771 UTC [22135] LOG:  received fast shutdown request
+2026-11-29 19:18:58.772 UTC [22135] LOG:  aborting any active transactions
+2026-11-29 19:18:58.773 UTC [22135] LOG:  background worker "logical replication launcher" (PID 22141) exited with exit code 1
+2026-11-29 19:18:58.773 UTC [22136] LOG:  shutting down
+2026-11-29 19:18:58.774 UTC [22136] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:18:58.828 UTC [22136] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.033 s, total=0.055 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4106 kB, estimate=4106 kB; lsn=0/1882C90, redo lsn=0/1882C90
+2026-11-29 19:18:58.842 UTC [22135] LOG:  database system is shut down
+2026-11-29 19:18:59.620 UTC [22279] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:18:59.620 UTC [22279] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:18:59.622 UTC [22279] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:18:59.625 UTC [22282] LOG:  database system was shut down at 2026-11-29 19:18:59 UTC
+2026-11-29 19:18:59.630 UTC [22279] LOG:  database system is ready to accept connections
+2026-11-29 19:19:03.718 UTC [22279] LOG:  received fast shutdown request
+2026-11-29 19:19:03.730 UTC [22279] LOG:  aborting any active transactions
+2026-11-29 19:19:03.731 UTC [22279] LOG:  background worker "logical replication launcher" (PID 22285) exited with exit code 1
+2026-11-29 19:19:03.731 UTC [22280] LOG:  shutting down
+2026-11-29 19:19:03.732 UTC [22280] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:19:03.789 UTC [22280] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.035 s, total=0.058 s; sync files=316, longest=0.001 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880370, redo lsn=0/1880370
+2026-11-29 19:19:03.803 UTC [22279] LOG:  database system is shut down
+2026-11-29 19:19:04.687 UTC [22376] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:19:04.687 UTC [22376] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:19:04.689 UTC [22376] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:19:04.694 UTC [22379] LOG:  database system was shut down at 2026-11-29 19:19:04 UTC
+2026-11-29 19:19:04.700 UTC [22376] LOG:  database system is ready to accept connections
+2026-11-29 19:19:10.224 UTC [22376] LOG:  received fast shutdown request
+2026-11-29 19:19:10.234 UTC [22376] LOG:  aborting any active transactions
+2026-11-29 19:19:10.236 UTC [22376] LOG:  background worker "logical replication launcher" (PID 22382) exited with exit code 1
+2026-11-29 19:19:10.236 UTC [22377] LOG:  shutting down
+2026-11-29 19:19:10.237 UTC [22377] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:19:10.312 UTC [22377] LOG:  checkpoint complete: wrote 911 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.032 s, sync=0.035 s, total=0.077 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4095 kB, estimate=4095 kB; lsn=0/1880370, redo lsn=0/1880370
+2026-11-29 19:19:10.333 UTC [22376] LOG:  database system is shut down
+2026-11-29 19:19:11.294 UTC [22492] LOG:  starting PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+2026-11-29 19:19:11.294 UTC [22492] LOG:  listening on IPv4 address "127.0.0.1", port 9201
+2026-11-29 19:19:11.296 UTC [22492] LOG:  listening on Unix socket "/workspace/.lab/sock/old/.s.PGSQL.9201"
+2026-11-29 19:19:11.299 UTC [22495] LOG:  database system was shut down at 2026-11-29 19:19:11 UTC
+2026-11-29 19:19:11.303 UTC [22492] LOG:  database system is ready to accept connections
+2026-11-29 19:19:19.342 UTC [22492] LOG:  received fast shutdown request
+2026-11-29 19:19:19.353 UTC [22492] LOG:  aborting any active transactions
+2026-11-29 19:19:19.354 UTC [22492] LOG:  background worker "logical replication launcher" (PID 22498) exited with exit code 1
+2026-11-29 19:19:19.354 UTC [22493] LOG:  shutting down
+2026-11-29 19:19:19.355 UTC [22493] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 19:19:19.410 UTC [22493] LOG:  checkpoint complete: wrote 916 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.034 s, total=0.055 s; sync files=316, longest=0.002 s, average=0.001 s; distance=4097 kB, estimate=4097 kB; lsn=0/1880A58, redo lsn=0/1880A58
+2026-11-29 19:19:19.423 UTC [22492] LOG:  database system is shut down

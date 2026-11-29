@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨机房流水号 · {{ site }} 端</title>
+<style>
+  :root { color-scheme: light dark; --bg:#0f172a; --card:#1e293b; --muted:#94a3b8;
+          --fg:#e2e8f0; --accent:#38bdf8; --ok:#4ade80; --bad:#f87171; --line:#334155; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+         background:var(--bg); color:var(--fg); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex;
+           align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  .badge { padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .role-old { background:#7c2d12; color:#fed7aa; } .role-new { background:#164e63; color:#a5f3fc; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+         gap:16px; padding:16px 24px 48px; align-items:start; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  section.wide { grid-column:1/-1; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
+       margin:0 0 12px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  input { width:100%; padding:7px 9px; border-radius:6px; border:1px solid var(--line);
+          background:#0b1220; color:var(--fg); font:inherit; }
+  button { margin-top:10px; padding:8px 14px; border-radius:6px; border:0; cursor:pointer;
+           background:var(--accent); color:#04212e; font-weight:600; font:inherit; }
+  button.ghost { background:#334155; color:var(--fg); }
+  button.warn { background:#f59e0b; color:#3b2400; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  pre { background:#0b1220; border:1px solid var(--line); border-radius:8px; padding:10px;
+        overflow:auto; max-height:300px; font-size:12px; margin:10px 0 0; white-space:pre-wrap;
+        word-break:break-word; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:5px 7px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:13px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; font-variant-numeric:tabular-nums; }
+  .num { font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent); }
+  .muted { color:var(--muted); }
+  .err { color:var(--bad); } .good { color:var(--ok); }
+  .hint { font-size:12px; color:var(--muted); margin-top:6px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>跨机房流水号</h1>
+  <span class="badge role-{{ role }}">{{ role_label }} · {{ site }}</span>
+  <span id="health" class="badge" style="background:#334155">…</span>
+  <span class="muted" style="margin-left:auto">
+    <a href="/openapi.json">OpenAPI</a> ·
+    <a href="/api/status">status</a> · peer: <code>{{ peer }}</code>
+  </span>
+</header>
+
+<main>
+  <section>
+    <h2>编号总区间 / 预留前段</h2>
+    <form id="cfg">
+      <div class="row">
+        <div><label>lo（起始号）</label><input id="lo" type="number" value="1000" required></div>
+        <div><label>hi（结束号）</label><input id="hi" type="number" value="1099" required></div>
+      </div>
+      <label>reserve（给旧库预留的连续前段长度）</label>
+      <input id="reserve" type="number" value="50" required>
+      <button type="submit">保存区间（两端需填一致）</button>
+      <div class="hint">旧库只发 [lo, lo+reserve-1]；新库发段外 [lo+reserve, hi]，收到尾号后也发尾号。</div>
+    </form>
+    <pre id="cfgout" class="muted">配置后此处显示当前区间。</pre>
+  </section>
+
+  <section>
+    <h2>新增样例发布记录</h2>
+    <label>标题</label>
+    <input id="title" placeholder="例如：第 42 批发布说明">
+    <label>幂等键（可选，重试不会重复发号）</label>
+    <input id="ref" placeholder="client-ref-...">
+    <button id="publish" type="submit">新增并领取流水号</button>
+    <pre id="pubout" class="muted">发号结果会显示在这里。</pre>
+  </section>
+
+  <section>
+    <h2>实发号 / 状态</h2>
+    <div id="status" class="kv muted">加载中…</div>
+    <button class="ghost" id="refresh">刷新</button>
+    <pre id="statusraw" class="muted" style="display:none"></pre>
+  </section>
+
+  <section>
+    <h2>封段与交接</h2>
+    <p class="hint" style="margin-top:0">封段以“封段时已入库”的最高流水号为准；封段后旧库停发。</p>
+    <button id="seal" class="warn">① 封住旧库号段</button>
+    <button id="handover">② 封段并交接尾号</button>
+    <button id="retry" class="ghost">③ 交接重试（新库拉取）</button>
+    <pre id="hout" class="muted">封段/交接结果会显示在这里。</pre>
+  </section>
+
+  <section class="wide">
+    <h2>本端已入库流水号</h2>
+    <table><thead><tr><th>流水号</th><th>站点</th><th>标题</th><th>时间</th></tr></thead>
+      <tbody id="releases"><tr><td colspan="4" class="muted">暂无</td></tr></tbody></table>
+  </section>
+
+  <section class="wide">
+    <h2>事件日志（编号 / 封段 / 交接）</h2>
+    <table><thead><tr><th>时间</th><th>站点</th><th>事件</th><th>详情</th></tr></thead>
+      <tbody id="events"><tr><td colspan="4" class="muted">暂无</td></tr></tbody></table>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (method, path, body) => {
+  const r = await fetch(path, {method, headers: {'content-type':'application/json'},
+                               body: body === undefined ? undefined : JSON.stringify(body)});
+  let data; try { data = await r.json(); } catch { data = {detail: await r.text()}; }
+  if (!r.ok) throw new Error(JSON.stringify(data.detail ?? data));
+  return data;
+};
+const show = (el, v, cls) => { el.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+                               el.className = cls || ''; };
+const fmt = (v) => v === null || v === undefined ? '—' : v;
+
+async function loadConfig() {
+  try {
+    const c = await api('GET','/api/config');
+    if (c.config) { $('lo').value = c.config.lo; $('hi').value = c.config.hi; $('reserve').value = c.config.reserve; }
+    show($('cfgout'), c.config ? c.config : '尚未配置。', c.config ? '' : 'muted');
+  } catch (e) { show($('cfgout'), e.message, 'err'); }
+}
+async function loadStatus() {
+  try {
+    const s = await api('GET','/api/status');
+    $('status').className = 'kv';
+    $('status').innerHTML = [
+      ['角色', s.role], ['总数', s.count], ['最大已发号', fmt(s.max_serial)],
+      ['下一个可用号', fmt(s.next_serial)], ['预留前段结束', fmt(s.config?.reserve_end)],
+      ['段外起始', fmt(s.config?.foreign_lo)], ['已封段', s.sealed ? '是' : '否'],
+      ['封段上限', fmt(s.ceiling)], ['尾号区间', s.tail ? `${s.tail.lo}..${s.tail.hi}` : '—'],
+      ['交接完成', s.handover.complete ? '是' : (s.handover.pending ? '待重试' : '未开始')],
+    ].map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    show($('statusraw'), s, 'muted'); $('statusraw').style.display='none';
+    const r = await api('GET','/api/releases?limit=100');
+    $('releases').innerHTML = r.releases.length ? r.releases.map(x =>
+      `<tr><td class="num">${x.serial}</td><td>${x.site}</td><td>${x.title}</td><td>${x.created_at}</td></tr>`
+    ).join('') : '<tr><td colspan="4" class="muted">暂无</td></tr>';
+    const ev = await api('GET','/api/events?limit=60');
+    $('events').innerHTML = ev.events.length ? ev.events.map(x =>
+      `<tr><td>${x.at}</td><td>${x.site}</td><td>${x.kind}</td><td>${x.detail ?? ''}</td></tr>`
+    ).join('') : '<tr><td colspan="4" class="muted">暂无</td></tr>';
+  } catch (e) { $('status').className='kv err'; $('status').textContent = e.message; }
+}
+async function health() {
+  try { const h = await api('GET','/healthz');
+        $('health').textContent = 'DB 正常'; $('health').style.background='#14532d'; }
+  catch { $('health').textContent = 'DB 不可用'; $('health').style.background='#7f1d1d'; }
+}
+
+$('cfg').onsubmit = async (ev) => { ev.preventDefault();
+  try { const out = await api('POST','/api/config',
+      {lo:+$('lo').value, hi:+$('hi').value, reserve:+$('reserve').value});
+        show($('cfgout'), out, 'good'); await loadConfig(); await loadStatus(); }
+  catch (e) { show($('cfgout'), e.message, 'err'); } };
+
+$('publish').onclick = async () => {
+  try { const ref = $('ref').value.trim() || null;
+        const out = await api('POST','/api/releases', {title: $('title').value, client_ref: ref});
+        show($('pubout'), `流水号 ${out.serial}` + (out.idempotent_replay ? '（幂等重放，沿用原号）' : ''), 'good');
+        await loadStatus(); }
+  catch (e) { show($('pubout'), e.message, 'err'); } };
+
+$('refresh').onclick = async () => { await health(); await loadStatus(); };
+$('seal').onclick = async () => {
+  try { show($('hout'), await api('POST','/api/seal'), 'good'); await loadStatus(); }
+  catch (e) { show($('hout'), e.message, 'err'); } };
+$('handover').onclick = async () => {
+  try { show($('hout'), await api('POST','/api/handover'), 'good'); await loadStatus(); }
+  catch (e) { show($('hout'), e.message, 'err'); } };
+$('retry').onclick = async () => {
+  try { show($('hout'), await api('POST','/api/handover/retry'), 'good'); await loadStatus(); }
+  catch (e) { show($('hout'), e.message, 'err'); } };
+
+health(); loadConfig(); loadStatus();
+setInterval(health, 5000);
+</script>
+</body>
+</html>

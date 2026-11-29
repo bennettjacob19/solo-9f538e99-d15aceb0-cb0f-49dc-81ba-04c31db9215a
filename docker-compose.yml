@@ -1,0 +1,91 @@
+# Two independent FastAPI instances, each with its own PostgreSQL.
+#
+#   docker compose up -d --build
+#   open http://localhost:8001/docs   (old / legacy / control site)
+#   open http://localhost:8002/docs   (new / receiving site)
+#
+# Restart / disconnect drills:
+#   docker compose stop new        # or: docker compose kill new   (hard crash)
+#   docker compose start new
+#   docker compose stop pg-old ; docker compose start pg-old
+#   docker compose restart old
+#
+# The two apps talk to each other over the compose network only (PEER_BASE_URL);
+# each app connects *only* to its own database (DATABASE_URL).
+
+name: gsns
+
+services:
+  pg-old:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gsns_old
+    volumes:
+      - pg-old:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gsns_old"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  pg-new:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gsns_new
+    volumes:
+      - pg-new:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gsns_new"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  old:
+    build: .
+    environment:
+      ROLE: old
+      SITE_NAME: old
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@pg-old:5432/gsns_old
+      PEER_BASE_URL: http://new:8000
+      PORT: "8000"
+    ports:
+      - "8001:8000"
+    depends_on:
+      pg-old:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  new:
+    build: .
+    environment:
+      ROLE: new
+      SITE_NAME: new
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@pg-new:5432/gsns_new
+      PEER_BASE_URL: http://old:8000
+      PORT: "8000"
+    ports:
+      - "8002:8000"
+    depends_on:
+      pg-new:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pg-old:
+  pg-new:

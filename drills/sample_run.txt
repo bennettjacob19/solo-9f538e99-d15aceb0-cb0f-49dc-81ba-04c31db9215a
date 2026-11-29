@@ -1,0 +1,70 @@
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 1: both ends publish with the link up
+  [PASS] old issued 1000  ({"site": "old", "serial": 1000, "title": "old-0", "client_ref": "auto:798fe4b87325464fa2f56fa72e1543cc", "idempotent_replay": false})
+  [PASS] old issued 1001  ({"site": "old", "serial": 1001, "title": "old-1", "client_ref": "auto:39746b7b0bbc4d65aba1511ebb27b62c", "idempotent_replay": false})
+  [PASS] old issued 1002  ({"site": "old", "serial": 1002, "title": "old-2", "client_ref": "auto:7d480f3c2bd6475c8f4b87eaa1c5a4b8", "idempotent_replay": false})
+  [PASS] new issued segment-external 1050  ({"site": "new", "serial": 1050, "title": "new-0", "client_ref": "auto:a1dc20a567a24846b7fa5e9f2732d23f", "idempotent_replay": false})
+  [PASS] new issued segment-external 1051  ({"site": "new", "serial": 1051, "title": "new-1", "client_ref": "auto:c8bbeadad4bb4533881f7c46a6f37600", "idempotent_replay": false})
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 2: link down - old uses reserved low-to-high, new uses segment-external
+  [PASS] old issued [1000, 1001, 1002] while new was down
+  [PASS] new issued [1050, 1051, 1052] while old was down
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 3: seal interleaves with legacy writes; committed serials win
+  [PASS] old reported sealed  ({"site": "old", "sealed": true, "already": false, "ceiling": 1020, "tail": {"lo": 1021, "hi": 1049, "ceiling": 1020}})
+  [PASS] ceiling 1020 equals highest committed 1020
+  [PASS] 21 publishes committed, 21 rows in db
+  [PASS] only 201/409 outcomes  ([201, 409])
+  [PASS] tail starts at ceiling+1 (1021..1049)
+  [PASS] old refuses to issue after sealing  ({"detail": {"code": "no_numbers_available", "message": "legacy range is sealed; this site issues no more numbers"}})
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 4: seal after failed delivery, foreign issuing continues, retry on relink
+  [PASS] hand-over reports pending while peer is down  ({"detail": {"code": "handover_pending", "message": "legacy range is sealed at 999; tail 1000..1049 is not delivered yet: peer http://127.0.0.1:9102 unreachable: [Errno 111] Connection refused", "sealed": true, "ceiling": 999, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}}})
+  [PASS] old is sealed with a pending tail
+  [PASS] new's next number 1050 is segment-external while tail is pending
+  [PASS] new still issues segment-external [1050, 1051] before tail arrives
+  [PASS] hand-over succeeds after relink  ({"site": "old", "sealed": true, "ceiling": 999, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}, "delivered": true, "peer": {"site": "new", "accepted": true, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}, "already": false}})
+  [PASS] new recorded exactly the pending tail  ({"lo": 1000, "hi": 1049, "ceiling": 999})
+  [PASS] new issues the unused tail numbers [1000, 1001]
+  [PASS] repeating the hand-over is a no-op
+  [PASS] pull-style retry from the new site is a no-op
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 5: restart either end, then retry the hand-over
+  [PASS] seal delivered as pending while peer down
+  [PASS] old retained sealed+pending state across restart
+  [PASS] hand-over retried after restart  ({"site": "old", "sealed": true, "ceiling": 999, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}, "delivered": true, "peer": {"site": "new", "accepted": true, "tail": {"lo": 1000, "hi": 1049, "ceiling": 999}, "already": false}})
+  [PASS] new resumed at tail number 1000 after restart  ({"site": "new", "serial": 1000, "title": "post-restart", "client_ref": "auto:7ab54dfad60140028a997ef4d4f7abfa", "idempotent_replay": false})
+  [PASS] old: configure range 1000..1099, reserve 50  ({"site": "old", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+  [PASS] new: configure range 1000..1099, reserve 50  ({"site": "new", "config": {"lo": 1000, "hi": 1099, "reserve": 50, "reserve_end": 1049, "foreign_lo": 1050}, "already": false})
+
+== Drill 6: hand-over on populated databases
+  [PASS] hand-over reports pending while peer is down  ({"detail": {"code": "handover_pending", "message": "legacy range is sealed at 1002; tail 1003..1049 is not delivered yet: peer http://127.0.0.1:9102 unreachable: [Errno 111] Connection refused", "sealed": true, "ceiling": 1002, "tail": {"lo": 1003, "hi": 1049, "ceiling": 1002}}})
+  [PASS] old is sealed with a pending tail
+  [PASS] new's next number 1052 is segment-external while tail is pending
+  [PASS] new still issues segment-external [1052, 1053] before tail arrives
+  [PASS] hand-over succeeds after relink  ({"site": "old", "sealed": true, "ceiling": 1002, "tail": {"lo": 1003, "hi": 1049, "ceiling": 1002}, "delivered": true, "peer": {"site": "new", "accepted": true, "tail": {"lo": 1003, "hi": 1049, "ceiling": 1002}, "already": false}})
+  [PASS] new recorded exactly the pending tail  ({"lo": 1003, "hi": 1049, "ceiling": 1002})
+  [PASS] new issues the unused tail numbers [1003, 1004]
+  [PASS] repeating the hand-over is a no-op
+  [PASS] pull-style retry from the new site is a no-op
+
+== Uniqueness across both databases (on the populated space above)
+  [PASS] old db has no duplicates (3 rows)
+  [PASS] new db has no duplicates (6 rows)
+  [PASS] no serial exists in both databases  ([])
+  [PASS] total committed 9 equals distinct serials
+  [PASS] both databases contain records to compare
+  [PASS] every old serial <= sealed ceiling 1002
+  [PASS] every serial inside the configured range 1000..1099
+
+54/54 checks passed
